@@ -102,9 +102,9 @@ export default function Admin() {
   function eligibility(r) {
     const okSession = ["2021-22", "2022-23", "2023-24", "21-22", "22-23", "23-24"].includes(r.session);
     const okCollege = /B\.? ?M\.? COLLEGE|BROJOMOHUN/i.test(r.college || "");
-    if (r.verified && okSession && okCollege) return ["Eligible", "ok"];
+    if (r.verified && okSession && okCollege) return ["✅ Verified — Eligible", "ok"];
     if (!okSession) return ["Wrong session", "err"];
-    if (!r.verified) return ["Manual — check", "err"];
+    if (!r.verified) return ["📝 Manual — তুমি check করো", "err"];
     return ["Check college", "err"];
   }
 
@@ -181,8 +181,8 @@ export default function Admin() {
       {siteStats && (
         <section className="stats">
           <div className="card stat"><span>Total Visitors</span><b>{siteStats.visits}</b><small>Today: {siteStats.todayVisits}</small></div>
-          <div className="card stat"><span>Number Verify Attempts</span><b>{siteStats.verifyAttempts}</b><small>Today: {siteStats.todayVerify}</small></div>
-          <div className="card stat"><span>Verified Successfully</span><b>{siteStats.verifySuccess}</b></div>
+          <div className="card stat"><span>Verify চেষ্টা (মোট)</span><b>{siteStats.verifyAttempts}</b><small>Today: {siteStats.todayVerify}</small></div>
+          <div className="card stat"><span>Verify সফল (মোট)</span><b>{siteStats.verifySuccess}</b></div>
           <div className="card stat"><span>Conversion</span><b>{siteStats.visits ? Math.round((rows.length / siteStats.visits) * 100) : 0}%</b><small>Visitors → Registered</small></div>
         </section>
       )}
