@@ -3,7 +3,13 @@ import { registrations, stats } from "../../../lib/db";
 import { telegram } from "../../../lib/telegram";
 import { lookupStudent, isBmCollege } from "../../../lib/nuLookup";
 
+const regHits = new Map();
 export async function POST(req) {
+  const ip = req.headers.get("x-forwarded-for") || "unknown";
+  const now = Date.now();
+  const hits = (regHits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (hits.length >= 8) return NextResponse.json({ error: "Too many attempts. Please try again after a few minutes." }, { status: 429 });
+  hits.push(now); regHits.set(ip, hits);
   const body = await req.json().catch(() => ({}));
   const regNumber = String(body.regNumber || "").trim();
   const name = String(body.name || "").trim();

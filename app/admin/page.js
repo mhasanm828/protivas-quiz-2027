@@ -12,7 +12,9 @@ export default function Admin() {
   const [saved, setSaved] = useState("");
   const [siteStats, setSiteStats] = useState(null);
   const [teamCode, setTeamCode] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("verified-pending");
+  const [deptFilter, setDeptFilter] = useState("all");
+  const [yearFilter, setYearFilter] = useState("all");
 
   async function load(k) {
     setBusy(true); setError("");
@@ -42,9 +44,16 @@ export default function Admin() {
   const filtered = useMemo(() => {
     if (!rows) return [];
     const s = q.trim().toLowerCase();
-    if (!s) return rows;
-    return rows.filter((r) => JSON.stringify(r).toLowerCase().includes(s));
-  }, [rows, q]);
+    return rows.filter((r) => {
+      const st = r.status || "pending";
+      if (statusFilter === "verified-pending" && !(r.verified && st === "pending")) return false;
+      if (["approved", "pending", "rejected"].includes(statusFilter) && st !== statusFilter) return false;
+      if (statusFilter === "manual" && r.verified) return false;
+      if (deptFilter !== "all" && r.department !== deptFilter) return false;
+      if (yearFilter !== "all" && r.year !== yearFilter) return false;
+      return !s || JSON.stringify(r).toLowerCase().includes(s);
+    });
+  }, [rows, q, statusFilter, deptFilter, yearFilter]);
 
   function downloadCsv() {
     const head = ["Serial", "Registration", "Name", "Father", "Mobile", "College", "Department", "Year", "Session", "Verified"];
@@ -124,6 +133,7 @@ export default function Admin() {
     );
   }
 
+  const second = rows.filter((r) => r.year === "2nd Year").length;
   const third = rows.filter((r) => r.year === "3rd Year").length;
   const fourth = rows.filter((r) => r.year === "4th Year").length;
   const verified = rows.filter((r) => r.verified).length;
@@ -136,7 +146,7 @@ export default function Admin() {
 
   return (
     <main className="wrap wide">
-      <nav className="admin-nav">
+      <nav className="admin-nav pill-nav">
         <span className="admin-brand">🎓 Quiz 2027 Admin</span>
         <a href="#overview">Overview</a>
         <a href="#registrations">Registrations</a>
@@ -149,7 +159,8 @@ export default function Admin() {
 
       <section className="stats" id="overview">
         <div className="prize"><span>Total</span><b>{rows.length}</b><span>registrations</span></div>
-        <div className="prize"><span>3rd Year</span><b>{third}</b><span>students</span></div>
+        <div className="prize"><span>New 3rd (2023-24)</span><b>{second}</b><span>students</span></div>
+        <div className="prize"><span>Old 3rd Year</span><b>{third}</b><span>students</span></div>
         <div className="prize"><span>4th Year</span><b>{fourth}</b><span>students</span></div>
         <div className="prize"><span>Verified</span><b>{verified}</b><span>by reg. number</span></div>
       </section>
@@ -166,7 +177,7 @@ export default function Admin() {
         <h2 id="departments">Department-wise Statistics</h2>
         {deptStats.length === 0 && <p>No registrations yet.</p>}
         {deptStats.map(([dept, count]) => (
-          <div className="dept-row" key={dept}>
+          <div className="dept-row clickable" key={dept} onClick={() => { setDeptFilter(dept); document.getElementById("registrations")?.scrollIntoView({ behavior: "smooth" }); }} title="Filter by this department">
             <span><b>{dept}</b></span><span>{count} student{count > 1 ? "s" : ""}</span>
             <div className="dept-bar"><i style={{ width: `${Math.round((count / maxDept) * 100)}%` }} /></div>
           </div>
@@ -210,12 +221,30 @@ export default function Admin() {
 
       <section className="card">
         <h2 id="registrations">Registrations ({filtered.length})</h2>
-        <div className="admin-tools">
-          {["all", "pending", "approved", "rejected"].map((f) => (
-            <button key={f} type="button" className={statusFilter === f ? "" : "ghost"} onClick={() => setStatusFilter(f)}>
-              {f[0].toUpperCase() + f.slice(1)} ({f === "all" ? rows.length : rows.filter((r) => (r.status || "pending") === f).length})
+        <div className="filter-bar">
+          {[
+            ["verified-pending", "✅ Verified — Not Approved", rows.filter((r) => r.verified && (r.status || "pending") === "pending").length],
+            ["approved", "🟢 Approved", rows.filter((r) => (r.status || "pending") === "approved").length],
+            ["manual", "📝 Manual — Check", rows.filter((r) => !r.verified).length],
+            ["pending", "⏳ Pending", rows.filter((r) => (r.status || "pending") === "pending").length],
+            ["rejected", "🔴 Rejected", rows.filter((r) => (r.status || "pending") === "rejected").length],
+            ["all", "📋 All", rows.length],
+          ].map(([f, label, count]) => (
+            <button key={f} type="button" className={`filter-btn ${statusFilter === f ? "active" : ""}`} onClick={() => setStatusFilter(f)}>
+              {label} <span className="count">{count}</span>
             </button>
           ))}
+        </div>
+        <div className="admin-tools">
+          <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Filter by department">
+            <option value="all">🏫 All Departments</option>
+            {deptStats.map(([dept, count]) => <option key={dept} value={dept}>{dept} ({count})</option>)}
+          </select>
+          <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} aria-label="Filter by year">
+            <option value="all">🎓 All Years</option>
+            <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+          </select>
+          {(deptFilter !== "all" || yearFilter !== "all") && <button type="button" className="ghost" onClick={() => { setDeptFilter("all"); setYearFilter("all"); }}>Clear filters ✕</button>}
         </div>
         <div className="admin-tools">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, registration, mobile, department..." />

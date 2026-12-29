@@ -4,9 +4,18 @@ import { telegram } from "../../../lib/telegram";
 
 export const dynamic = "force-dynamic";
 
+const failHits = new Map();
 function authorised(req) {
-  const key = req.headers.get("x-admin-key") || req.nextUrl.searchParams.get("key") || "";
-  return Boolean(process.env.ADMIN_PASSWORD) && key === process.env.ADMIN_PASSWORD;
+  const ip = req.headers.get("x-forwarded-for") || "unknown";
+  const now = Date.now();
+  const fails = (failHits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (fails.length >= 10) return false;
+  const key = req.headers.get("x-admin-key") || "";
+  const expected = process.env.ADMIN_PASSWORD || "";
+  let ok = Boolean(expected) && key.length === expected.length;
+  if (ok) { let diff = 0; for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ expected.charCodeAt(i); ok = diff === 0; }
+  if (!ok) { fails.push(now); failHits.set(ip, fails); }
+  return ok;
 }
 
 export async function GET(req) {
