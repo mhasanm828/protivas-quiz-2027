@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { registrations, settings, stats } from "../../../lib/db";
+import { lookupStudent, isBmCollege } from "../../../lib/nuLookup";
 import { telegram } from "../../../lib/telegram";
 
 export const dynamic = "force-dynamic";
@@ -81,12 +82,30 @@ export async function POST(req) {
 
 export async function PATCH(req) {
   if (!authorised(req)) return NextResponse.json({ error: "Wrong admin password." }, { status: 401 });
-  const { serial, status, invitationSent, edit } = await req.json().catch(() => ({}));
+  const { serial, status, invitationSent, edit, recheck } = await req.json().catch(() => ({}));
   if (invitationSent) {
     const c = await registrations();
     if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
     await c.updateOne({ serial: Number(serial) }, { $set: { invitationSent: true, invitationSentAt: new Date() } });
     return NextResponse.json({ ok: true, serial: Number(serial), invitationSent: true });
+  }
+  if (recheck) {
+    const c = await registrations();
+    if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
+    const rows = await c.find({ status: "pending" }).limit(30).toArray();
+    let approved = 0, checked = 0;
+    for (const r of rows) {
+      if (!/^\d{11}$/.test(r.regNumber || "")) continue;
+      checked++;
+      try {
+        const found = await lookupStudent(r.regNumber);
+        if (found && isBmCollege(found.college) && ["2021-22", "2022-23", "2023-24"].includes(found.session)) {
+          await c.updateOne({ serial: r.serial }, { $set: { name: found.name, fatherName: found.fatherName, college: found.college, department: found.department, session: found.session, year: found.year, verified: true, status: "approved", statusAt: new Date() } });
+          approved++;
+        }
+      } catch {}
+    }
+    return NextResponse.json({ ok: true, message: `Checked ${checked}, auto-approved ${approved}.` });
   }
   if (edit && typeof edit === "object") {
     const c = await registrations();

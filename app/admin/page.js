@@ -102,9 +102,9 @@ export default function Admin() {
   function eligibility(r) {
     const okSession = ["2021-22", "2022-23", "2023-24", "21-22", "22-23", "23-24"].includes(r.session);
     const okCollege = /B\.? ?M\.? COLLEGE|BROJOMOHUN/i.test(r.college || "");
-    if (r.verified && okSession && okCollege) return ["✅ Verified — Eligible", "ok"];
     if (!okSession) return ["Wrong session", "err"];
-    if (!r.verified) return ["📝 Manual — তুমি check করো", "err"];
+    if (okCollege) return [r.verified ? "✅ Eligible (Verified)" : "✅ Eligible", "ok"];
+    if (!r.verified) return ["📝 Manual — check", "err"];
     return ["Check college", "err"];
   }
 
@@ -118,6 +118,19 @@ export default function Admin() {
     if (!res.ok) { setEditMsg(data.error || "Edit failed."); return; }
     setRows((rs) => rs.map((r) => (r.serial === editing.serial ? { ...r, ...editing } : r)));
     setEditing(null);
+  }
+
+  const [rechecking, setRechecking] = useState(false);
+  async function recheckAll() {
+    setRechecking(true);
+    const res = await fetch("/api/admin", {
+      method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ recheck: true }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setRechecking(false);
+    alert(data.message || data.error || "Done");
+    load(key);
   }
 
   async function remove(serial) {
