@@ -12,7 +12,7 @@ export default function Admin() {
   const [saved, setSaved] = useState("");
   const [siteStats, setSiteStats] = useState(null);
   const [teamCode, setTeamCode] = useState("");
-  const [statusFilter, setStatusFilter] = useState("verified-pending");
+  const [statusFilter, setStatusFilter] = useState("pending");
   const [deptFilter, setDeptFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [editing, setEditing] = useState(null);
@@ -250,9 +250,7 @@ export default function Admin() {
         <h2 id="registrations">Registrations ({filtered.length})</h2>
         <div className="filter-bar">
           {[
-            ["verified-pending", "✅ Verified — Not Approved", rows.filter((r) => r.verified && (r.status || "pending") === "pending").length],
             ["approved", "🟢 Approved", rows.filter((r) => (r.status || "pending") === "approved").length],
-            ["manual", "📝 Manual — Check", rows.filter((r) => !r.verified).length],
             ["pending", "⏳ Pending", rows.filter((r) => (r.status || "pending") === "pending").length],
             ["rejected", "🔴 Rejected", rows.filter((r) => (r.status || "pending") === "rejected").length],
             ["all", "📋 All", rows.length],
@@ -275,7 +273,6 @@ export default function Admin() {
         </div>
         <div className="admin-tools">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, registration, mobile, department..." />
-          <button type="button" onClick={downloadCsv}>Download CSV</button>
           <button type="button" onClick={() => load(key)}>Refresh</button>
           <button type="button" onClick={recheckAll}>🔄 Re-check Manual/Pending</button>
         </div>
