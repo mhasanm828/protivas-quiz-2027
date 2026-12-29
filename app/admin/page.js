@@ -298,6 +298,9 @@ export default function Admin() {
                       <button type="button" className="ghost icon-btn" title="Edit" onClick={() => { setEditing({ ...r }); setEditMsg(""); }}>✏️ Edit</button>
                       <button type="button" className="ghost icon-btn" title="Delete" onClick={() => remove(r.serial)}>🗑</button>
                     </div>
+                    {(r.status || "pending") === "rejected" && (
+                      <a className="wa-send" target="_blank" rel="noreferrer" href={`https://wa.me/88${r.mobile}?text=${encodeURIComponent(`Assalamu Alaikum ${r.name}, thank you for registering for Quiz Competition 2027. This competition is only for BM College students (New 3rd Year 2023-24, Old 3rd Year 2022-23, 4th Year 2021-22), so your registration (Serial ${r.serial}) could not be approved. If your information was wrong, please reply with your correct NU registration number.`)}`}>💬 Send rejection message</a>
+                    )}
                     {(r.status || "pending") === "approved" && (
                       r.invitationSent
                         ? <div className="sent-note">✓ Successfully sent</div>
