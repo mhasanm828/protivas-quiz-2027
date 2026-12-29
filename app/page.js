@@ -98,9 +98,9 @@ export default function Home() {
       if (res.ok) {
         setStep(3);
         setState({ status: "ok", text: `Registration successful. Your serial number: ${data.serial}` });
-      } else setState({ status: "err", text: data.error || "Registration failed. Please send your information using the WhatsApp button below." });
+      } else setState({ status: "err", text: data.error || "Registration failed. Please try again." });
     } catch {
-      setState({ status: "err", text: "Connection problem. Please send your information using the WhatsApp button below." });
+      setState({ status: "err", text: "Connection problem. Please try again." });
     }
     setBusy(false);
   }
@@ -195,7 +195,6 @@ export default function Home() {
               </label>
               <button disabled={busy}>{busy ? "Submitting..." : "Submit Registration"}</button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-              <a className="btn wa" href={`https://wa.me/88${PHONES[2]}?text=${waText}`}>Send on WhatsApp instead</a>
               <button type="button" className="ghost" onClick={() => { setStep(1); setState({ status: "", text: "" }); }}>← Use a different registration number</button>
             </form>
           )}
