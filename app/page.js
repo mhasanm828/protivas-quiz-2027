@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { LOGO } from "../lib/logo";
 import { DAILY_BMC_LOGO } from "../lib/dailyBmcLogo";
+import { HERO_BG } from "../lib/heroBg";
 
 const PHONES = ["01738417617", "01675991239", "01303612402"];
 
@@ -123,7 +124,7 @@ export default function Home() {
           </nav>
         )}
       </header>
-      <section className="hero" id="top">
+      <section className="hero" id="top" style={{ backgroundImage: `linear-gradient(135deg, rgba(11,61,145,.88), rgba(10,107,79,.82)), url(${HERO_BG})` }}>
         <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
         <div className="hero-logos pop">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -191,7 +192,7 @@ export default function Home() {
               </label>
               <button disabled={busy}>{busy ? "Submitting..." : "Submit Registration"}</button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-              <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[0]}?text=${waText}`}>Send on WhatsApp instead</a>
+              <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}?text=${waText}`}>Send on WhatsApp instead</a>
               <button type="button" className="ghost" onClick={() => { setStep(1); setState({ status: "", text: "" }); }}>← Use a different registration number</button>
             </form>
           )}
@@ -228,36 +229,34 @@ export default function Home() {
           <h2>Contact</h2>
           <p className="hint">Questions about registration, prizes or the competition? Call or message us — we are happy to help.</p>
           <div className="contact-grid">
-            <div className="contact-card hotline">
-              <span className="contact-icon">🔥</span>
-              <b>Hotline</b>
-              <a className="contact-number" href={`tel:+88${PHONES[0]}`}>{PHONES[0]}</a>
-              <div className="contact-actions">
-                <a className="btn call-btn" href={`tel:+88${PHONES[0]}`}>📞 Call Now</a>
-                <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[0]}`}>💬 WhatsApp</a>
-              </div>
-            </div>
-            {PHONES.slice(1).map((p) => (
-              <div className="contact-card" key={p}>
-                <span className="contact-icon">📱</span>
-                <b>Support</b>
+            {PHONES.slice(0, 2).map((p, i) => (
+              <div className={`contact-card ${i === 0 ? "hotline" : ""}`} key={p}>
+                <span className="contact-icon">📞</span>
+                <b>{i === 0 ? "Hotline — Call" : "Support — Call"}</b>
                 <a className="contact-number" href={`tel:+88${p}`}>{p}</a>
                 <div className="contact-actions">
-                  <a className="btn call-btn" href={`tel:+88${p}`}>📞 Call</a>
-                  <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${p}`}>💬 WhatsApp</a>
+                  <a className="btn call-btn" href={`tel:+88${p}`}>📞 Call Now</a>
                 </div>
               </div>
             ))}
+            <div className="contact-card">
+              <span className="contact-icon">💬</span>
+              <b>WhatsApp</b>
+              <a className="contact-number" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}`}>{PHONES[2]}</a>
+              <div className="contact-actions">
+                <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}`}>💬 Chat on WhatsApp</a>
+              </div>
+            </div>
           </div>
           <div className="contact-orgs">
             <a target="_blank" rel="noreferrer" href="https://www.facebook.com/TheDailyBMC">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={DAILY_BMC_LOGO} alt="The Daily BMC" /><span><b>The Daily BMC</b><small>Organiser • Follow on Facebook</small></span>
             </a>
-            <div>
+            <a target="_blank" rel="noreferrer" href="https://www.facebook.com/profile.php?id=61571844814675">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={LOGO} alt="Protivas BCS Coaching Centre" /><span><b>Protivas BCS Coaching Centre</b><small>Sponsor • Barishal</small></span>
-            </div>
+              <img src={LOGO} alt="Protivas BCS Coaching Centre" /><span><b>Protivas BCS Coaching Centre</b><small>Sponsor • Khan Manjil (Anirban Cadet Coaching Lane), Baidya Para, Barishal 8200</small></span>
+            </a>
           </div>
         </section>
 
@@ -271,7 +270,7 @@ export default function Home() {
           ))}
         </section>
       </div>
-      <a className="wa-float" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" href={`https://wa.me/88${PHONES[0]}`}>💬</a>
+      <a className="wa-float" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" href={`https://wa.me/88${PHONES[2]}`}>💬</a>
       <footer>
         <div className="footer-pages">
           <a target="_blank" rel="noreferrer" href="https://www.facebook.com/TheDailyBMC">
@@ -279,11 +278,11 @@ export default function Home() {
             <img src={DAILY_BMC_LOGO} alt="The Daily BMC" />
             <b>The Daily BMC</b><small>Organiser</small>
           </a>
-          <div>
+          <a target="_blank" rel="noreferrer" href="https://www.facebook.com/profile.php?id=61571844814675">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO} alt="Protivas BCS Coaching Centre" />
-            <b>Protivas BCS Coaching Centre</b><small>Sponsor, Barishal</small>
-          </div>
+            <b>Protivas BCS Coaching Centre</b><small>Sponsor • Baidya Para, Barishal</small>
+          </a>
         </div>
         <div className="dev-credit">Developed by <a target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">Md Hasan Mahmud</a></div>
       </footer>

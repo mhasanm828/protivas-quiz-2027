@@ -179,3 +179,4 @@ html{scroll-behavior:smooth}
 .footer-pages a,.footer-pages>div{display:grid;justify-items:center;gap:3px;text-decoration:none;color:#123}
 .footer-pages img{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .footer-pages small{color:#778}
+.hero{background-size:cover;background-position:center}
