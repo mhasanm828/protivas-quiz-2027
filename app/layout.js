@@ -1,6 +1,6 @@
 import "./globals.css";
 
-const SITE = "https://protivas-quiz-2027.vercel.app";
+const SITE = "https://protivas.nubd.site";
 export const metadata = {
   metadataBase: new URL(SITE),
   title: "Quiz Competition 2027 — BM College | Daily BMC & Protivas BCS Coaching Centre",
