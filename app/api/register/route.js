@@ -21,7 +21,7 @@ export async function POST(req) {
   const session = String(body.session || "").trim();
   const verified = Boolean(body.verified);
 
-  if (!/^\d{11}$/.test(regNumber)) return NextResponse.json({ error: regNumber?.startsWith("01") || reg?.startsWith("01") ? "This looks like a mobile number. Please enter your NU registration number." : "Please enter a valid 11-digit registration number." }, { status: 400 });
+  if (!/^\d{11}$/.test(regNumber)) return NextResponse.json({ error: regNumber?.startsWith("01") ? "This looks like a mobile number. Please enter your NU registration number." : "Please enter a valid 11-digit registration number." }, { status: 400 });
   if (!name || !department || !session) return NextResponse.json({ error: "Please fill in all fields." }, { status: 400 });
   if (/^01[3-9]\d{8}$/.test(regNumber)) return NextResponse.json({ error: "This looks like a mobile number. Please enter your NU registration number." }, { status: 400 });
   if (!/^01[3-9]\d{8}$/.test(mobile)) return NextResponse.json({ error: "Please enter a valid 11-digit mobile number." }, { status: 400 });
