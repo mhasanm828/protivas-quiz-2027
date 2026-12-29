@@ -54,7 +54,8 @@ export async function POST(req) {
       }
     } catch { /* fall through as pending manual */ }
   }
-  const serial = (await col.countDocuments()) + 1;
+  const last = await col.find().sort({ serial: -1 }).limit(1).toArray();
+  const serial = (last[0]?.serial || 0) + 1;
   await col.insertOne({
     serial, regNumber, ...final, mobile,
     verified: isVerified, status, createdAt: new Date(),
