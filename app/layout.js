@@ -21,6 +21,7 @@ export default function RootLayout({ children }) {
     "@context": "https://schema.org", "@type": "Event",
     name: "Quiz Competition 2027",
     description: "Quiz competition for BM College 2nd, 3rd and 4th year students with cash prizes.",
+    startDate: "2027-01-08",
     eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "Place", name: "Government Brojomohun College, Barishal", address: "Barishal, Bangladesh" },
     organizer: { "@type": "Organization", name: "Daily BMC" },
