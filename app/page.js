@@ -22,6 +22,7 @@ export default function Home() {
   const [verified, setVerified] = useState(false);
   const [manual, setManual] = useState(false);
   const [groupLink, setGroupLink] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState({
     regNumber: "", name: "", fatherName: "", session: "", department: "",
     year: "3rd Year", college: "Government Brojomohun College, Barishal", mobile: "",
@@ -95,7 +96,26 @@ export default function Home() {
 
   return (
     <main>
-      <section className="hero">
+      <header className="topbar">
+        <a className="topbar-logos" href="#top" aria-label="Quiz Competition 2027">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO} alt="Protivas" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={DAILY_BMC_LOGO} alt="Daily BMC" />
+          <span>Quiz 2027</span>
+        </a>
+        <button type="button" className="menu-btn" aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "✕" : "☰"}</button>
+        {menuOpen && (
+          <nav className="topbar-menu" onClick={() => setMenuOpen(false)}>
+            <a href="#register">📝 Register</a>
+            <a href="#prizes">🏆 Prizes</a>
+            <a href="#qa">❓ Q&amp;A</a>
+            <a href="#contact">📞 Contact</a>
+            <a href="https://www.facebook.com/mdhasanmahmudbmc" target="_blank" rel="noreferrer">👍 Daily BMC on Facebook</a>
+          </nav>
+        )}
+      </header>
+      <section className="hero" id="top">
         <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
         <div className="hero-logos pop">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -182,7 +202,7 @@ export default function Home() {
           )}
         </section>
 
-        <section className="prizes">
+        <section className="prizes" id="prizes">
           <div className="prize pop"><span>🏆 1st Prize</span><b>Tk 2,000</b><span>Cash</span></div>
           <div className="prize pop"><span>🥈 2nd Prize</span><b>Tk 1,500</b><span>Cash</span></div>
           <div className="prize pop"><span>🥉 3rd Prize</span><b>Tk 1,000</b><span>Cash</span></div>
@@ -198,7 +218,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="card pop">
+        <section className="card pop" id="contact">
           <h2>Contact</h2>
           <div className="phones">
             {PHONES.map((p, i) => (
