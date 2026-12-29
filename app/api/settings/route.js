@@ -9,7 +9,7 @@ export async function GET() {
     if (!col) return NextResponse.json({ groupLink: "" });
     const doc = await col.findOne({ _id: "main" });
     let visitors = 0;
-    try { const sc = await stats(); const sd = sc && await sc.findOne({ _id: "main" }); visitors = sd?.visitors || 0; } catch {}
+    try { const sc = await stats(); const sd = sc && await sc.findOne({ _id: "main" }); visitors = sd?.visits || 0; } catch {}
     return NextResponse.json({ groupLink: doc?.groupLink || "", visitors });
   } catch {
     return NextResponse.json({ groupLink: "" });
