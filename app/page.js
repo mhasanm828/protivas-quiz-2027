@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { LOGO } from "../lib/logo";
+import { DAILY_BMC_LOGO } from "../lib/dailyBmcLogo";
 
 const PHONES = ["01738417617", "01675991239", "01303612402"];
 
@@ -91,31 +92,13 @@ export default function Home() {
         <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="logo-float" src={LOGO} alt="Protivas — Fly for your own dreams" />
-        <br /><span className="tag pop">To welcome the New Year</span>
         <h1 className="pop">Quiz Competition 2027</h1>
-        <p className="pop">Organised by <b>Daily BMC</b></p>
-        <p className="pop">Sponsored by <b>Protivas BCS Coaching Centre</b>, Barishal</p>
-        <p className="pop">For BM College students — date, time and venue will be announced soon</p>
+        <p className="pop">Daily BMC • Protivas BCS Coaching Centre, Barishal</p>
+        <p className="pop">BM College 3rd &amp; 4th year students</p>
         <a className="btn hero-btn pop" href="#register">Register Now ↓</a>
       </section>
 
       <div className="wrap">
-        <section className="prizes">
-          <div className="prize pop"><span>🏆 1st Prize</span><b>Tk 2,000</b><span>Cash</span></div>
-          <div className="prize pop"><span>🥈 2nd Prize</span><b>Tk 1,500</b><span>Cash</span></div>
-          <div className="prize pop"><span>🥉 3rd Prize</span><b>Tk 1,000</b><span>Cash</span></div>
-          <div className="prize pop"><span>🎁 4th–10th</span><b>Tk 500</b><span>Cash each</span></div>
-        </section>
-
-        <section className="card pop">
-          <h2>What you get</h2>
-          <ul>
-            <li>Attractive gift and snacks for every participant</li>
-            <li>Registration is open only for <b>3rd-year and 4th-year</b> students of BM College</li>
-            <li>Admission at a nominal fee at Protivas Coaching Centre for financially disadvantaged students</li>
-          </ul>
-        </section>
-
         <section className="card pop" id="register">
           <h2>Register now</h2>
           <div className="steps">
@@ -178,6 +161,22 @@ export default function Home() {
           )}
         </section>
 
+        <section className="prizes">
+          <div className="prize pop"><span>🏆 1st Prize</span><b>Tk 2,000</b><span>Cash</span></div>
+          <div className="prize pop"><span>🥈 2nd Prize</span><b>Tk 1,500</b><span>Cash</span></div>
+          <div className="prize pop"><span>🥉 3rd Prize</span><b>Tk 1,000</b><span>Cash</span></div>
+          <div className="prize pop"><span>🎁 4th–10th</span><b>Tk 500</b><span>Cash each</span></div>
+        </section>
+
+        <section className="card pop">
+          <h2>What you get</h2>
+          <ul>
+            <li>Attractive gift and snacks for every participant</li>
+            <li>Registration is open only for <b>3rd-year and 4th-year</b> students of BM College</li>
+            <li>Admission at a nominal fee at Protivas Coaching Centre for financially disadvantaged students</li>
+          </ul>
+        </section>
+
         <section className="card pop">
           <h2>Contact</h2>
           <div className="phones">
@@ -197,7 +196,15 @@ export default function Home() {
           ))}
         </section>
       </div>
-      <footer>Protivas — Fly for your own dreams<br />Organised by Daily BMC • Sponsored by Protivas BCS Coaching Centre, Barishal</footer>
+      <footer>
+        <a className="bmc-link" target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={DAILY_BMC_LOGO} alt="Daily BMC" />
+          <span>Daily BMC — Follow on Facebook</span>
+        </a>
+        <div>Organised by Daily BMC • Sponsored by Protivas BCS Coaching Centre, Barishal</div>
+        <div className="dev-credit">Developed by <a target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">Md Hasan Mahmud</a></div>
+      </footer>
     </main>
   );
 }

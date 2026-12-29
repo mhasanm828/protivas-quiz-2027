@@ -75,3 +75,9 @@ button.del{background:#fdecea;color:#b3261e;padding:7px 12px;font-size:13px}
 .dept-bar i{display:block;height:100%;background:linear-gradient(90deg,#0b3d91,#159947);border-radius:999px;transition:width .6s ease}
 textarea{font:inherit;padding:12px;border:1.5px solid #c9d8ce;border-radius:12px;width:100%;min-height:110px;resize:vertical}
 .wa-send{background:#25d366;color:#06351c;padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.hero{padding:28px 18px 34px}
+.hero img.logo-float{width:104px;height:104px}
+.bmc-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#0b3d91;font-weight:700;margin-bottom:10px}
+.bmc-link img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.dev-credit{margin-top:8px;font-size:13px;color:#778}
+.dev-credit a{color:#0a6b4f;font-weight:700;text-decoration:none}
