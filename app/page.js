@@ -7,7 +7,7 @@ import { HERO_BG } from "../lib/heroBg";
 const PHONES = ["01738417617", "01675991239", "01303612402"];
 
 const QA = [
-  ["Who can register?", "Only 3rd-year and 4th-year students of BM College (Government Brojomohun College, Barishal) can register for this quiz competition."],
+  ["Who can register?", "Only 2nd-year, 3rd-year and 4th-year students of BM College (Government Brojomohun College, Barishal) can register for this quiz competition."],
   ["What are the prizes?", "1st prize Tk 2,000, 2nd prize Tk 1,500, 3rd prize Tk 1,000, and Tk 500 each for 4th to 10th place. Every participant also gets an attractive gift and snacks."],
   ["When and where will the quiz be held?", "The date, time and venue will be announced soon on this page. Please keep your mobile number active so we can inform you."],
   ["How do I register?", "First enter your NU registration number and tap Verify. Your name, father's name, session and department will fill in automatically. Then add your mobile number and submit."],
@@ -143,7 +143,7 @@ export default function Home() {
         <p className="pop hero-sub">In Association with: <b className="assoc">Protivas BCS Coaching Centre</b></p>
         <span className="tag pop">🎉 To Welcome the New Year</span>
         <div className="hero-pills pop">
-          <span>🏆 Tk 2,000</span><span>🎓 3rd &amp; 4th Year</span>
+          <span>🏆 Tk 2,000</span><span>🎓 2nd, 3rd &amp; 4th Year</span>
         </div>
         <div className="hero-actions pop">
           <a className="btn hero-btn" href="#register">Register Now ↓</a>
@@ -155,7 +155,7 @@ export default function Home() {
       <div className="wrap">
         <section className="card pop" id="register">
           <h2>Register now</h2>
-          <p className="only-note">🎓 Only for <b>3rd Year &amp; 4th Year</b> students of BM College</p>
+          <p className="only-note">🎓 Only for <b>2nd, 3rd &amp; 4th Year</b> students of BM College</p>
           <div className="hl-boxes">
             <span className="hl gift">🎁 Gift &amp; Snacks for Every Participant</span>
             <span className="hl nominal">💚 Nominal-fee Protivas admission for disadvantaged students</span>
@@ -192,7 +192,7 @@ export default function Home() {
                 <label>Session<input required value={form.session} onChange={set("session")} placeholder="2021-22" /></label>
                 <label>Year
                   <select value={form.year} onChange={set("year")}>
-                    <option>3rd Year</option><option>4th Year</option>
+                    <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
                   </select>
                 </label>
               </div>
@@ -230,7 +230,7 @@ export default function Home() {
           <h2>What you get</h2>
           <ul>
             <li>Attractive gift and snacks for every participant</li>
-            <li>Registration is open only for <b>3rd-year and 4th-year</b> students of BM College</li>
+            <li>Registration is open only for <b>2nd-year, 3rd-year and 4th-year</b> students of BM College</li>
             <li>Admission at a nominal fee at Protivas Coaching Centre for financially disadvantaged students</li>
           </ul>
         </section>
@@ -238,7 +238,7 @@ export default function Home() {
         <section className="card pop">
           <h2>📌 Important Notes</h2>
           <ol className="notes">
-            <li>Registration is open <b>only for 3rd-year and 4th-year students</b> of Government Brojomohun College, Barishal.</li>
+            <li>Registration is open <b>only for 2nd-year, 3rd-year and 4th-year students</b> of Government Brojomohun College, Barishal.</li>
             <li>Every participant will receive an <b>attractive gift and snacks</b>.</li>
             <li>Financially disadvantaged students can get admission at <b>Protivas Coaching Centre at a nominal fee</b> — contact the hotline for details.</li>
           </ol>

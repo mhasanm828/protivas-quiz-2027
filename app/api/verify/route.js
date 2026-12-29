@@ -80,7 +80,7 @@ export async function GET(req) {
         if (!s.year) {
           return NextResponse.json({
             found: false,
-            error: `Verified, but session ${s.session} is not eligible. Only 3rd-year (2022-23) and 4th-year (2021-22) BM College students can register.`,
+            error: `Verified, but session ${s.session} is not eligible. Only 2nd-year (2023-24), 3rd-year (2022-23) and 4th-year (2021-22) BM College students can register.`,
           });
         }
         await bump("verifySuccess");

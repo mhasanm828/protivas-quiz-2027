@@ -89,7 +89,7 @@ export default function Admin() {
   }
 
   function eligibility(r) {
-    const okSession = ["2021-22", "2022-23", "21-22", "22-23"].includes(r.session);
+    const okSession = ["2021-22", "2022-23", "2023-24", "21-22", "22-23", "23-24"].includes(r.session);
     const okCollege = /B\.? ?M\.? COLLEGE|BROJOMOHUN/i.test(r.college || "");
     if (r.verified && okSession && okCollege) return ["Eligible", "ok"];
     if (!okSession) return ["Wrong session", "err"];

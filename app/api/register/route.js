@@ -17,7 +17,7 @@ export async function POST(req) {
   if (!/^\d{11}$/.test(regNumber)) return NextResponse.json({ error: "Please enter a valid 11-digit registration number." }, { status: 400 });
   if (!name || !department || !session) return NextResponse.json({ error: "Please fill in all fields." }, { status: 400 });
   if (!/^01[3-9]\d{8}$/.test(mobile)) return NextResponse.json({ error: "Please enter a valid 11-digit mobile number." }, { status: 400 });
-  if (!["3rd Year", "4th Year"].includes(year)) return NextResponse.json({ error: "Registration is only for 3rd and 4th year students." }, { status: 400 });
+  if (!["2nd Year", "3rd Year", "4th Year"].includes(year)) return NextResponse.json({ error: "Registration is only for 2nd, 3rd and 4th year students." }, { status: 400 });
 
   const col = await registrations();
   if (!col) return NextResponse.json({ error: "Online registration is not active yet. Please send your information using the WhatsApp button." }, { status: 503 });
