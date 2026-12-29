@@ -136,7 +136,18 @@ export default function Admin() {
 
   return (
     <main className="wrap wide">
-      <section className="stats">
+      <nav className="admin-nav">
+        <span className="admin-brand">🎓 Quiz 2027 Admin</span>
+        <a href="#overview">Overview</a>
+        <a href="#registrations">Registrations</a>
+        <a href="#team">Team</a>
+        <a href="#group">Group Message</a>
+        <a href="#departments">Departments</a>
+        <a href="/" target="_blank" rel="noreferrer">View Site ↗</a>
+        <a href="/team" target="_blank" rel="noreferrer">Team View ↗</a>
+      </nav>
+
+      <section className="stats" id="overview">
         <div className="prize"><span>Total</span><b>{rows.length}</b><span>registrations</span></div>
         <div className="prize"><span>3rd Year</span><b>{third}</b><span>students</span></div>
         <div className="prize"><span>4th Year</span><b>{fourth}</b><span>students</span></div>
@@ -152,7 +163,7 @@ export default function Admin() {
       )}
 
       <section className="card">
-        <h2>Department-wise Statistics</h2>
+        <h2 id="departments">Department-wise Statistics</h2>
         {deptStats.length === 0 && <p>No registrations yet.</p>}
         {deptStats.map(([dept, count]) => (
           <div className="dept-row" key={dept}>
@@ -163,7 +174,7 @@ export default function Admin() {
       </section>
 
       <section className="card">
-        <h2>Participant Group Link</h2>
+        <h2 id="group">Participant Group Link</h2>
         <form onSubmit={(e) => { e.preventDefault(); saveGroup(); }}>
           <label>Group link (WhatsApp / Facebook)
             <input value={groupLink} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/..." />
@@ -179,7 +190,7 @@ export default function Admin() {
       </section>
 
       <section className="card">
-        <h2>Team Section</h2>
+        <h2 id="team">Team Section</h2>
         <p className="hint">Team members open <b>/team</b> and enter the team code. They see only statistics and the approved participants list — no mobile numbers, no pending/rejected students.</p>
         <form onSubmit={(e) => { e.preventDefault(); saveGroup(); }}>
           <label>Team Code
@@ -198,7 +209,7 @@ export default function Admin() {
       </section>
 
       <section className="card">
-        <h2>Registrations ({filtered.length})</h2>
+        <h2 id="registrations">Registrations ({filtered.length})</h2>
         <div className="admin-tools">
           {["all", "pending", "approved", "rejected"].map((f) => (
             <button key={f} type="button" className={statusFilter === f ? "" : "ghost"} onClick={() => setStatusFilter(f)}>

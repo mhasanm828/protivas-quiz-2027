@@ -97,12 +97,26 @@ export default function Home() {
     <main>
       <section className="hero">
         <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="logo-float" src={LOGO} alt="Protivas — Fly for your own dreams" />
-        <h1 className="pop">Quiz Competition 2027</h1>
-        <p className="pop">Daily BMC • Protivas BCS Coaching Centre, Barishal</p>
-        <p className="pop">BM College 3rd &amp; 4th year students</p>
-        <a className="btn hero-btn pop" href="#register">Register Now ↓</a>
+        <div className="hero-logos pop">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo-float" src={LOGO} alt="Protivas — Fly for your own dreams" />
+          <span className="hero-x">×</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo-float daily" src={DAILY_BMC_LOGO} alt="Daily BMC" />
+        </div>
+        <span className="tag pop">🎉 To Welcome the New Year</span>
+        <h1 className="pop">Quiz Competition <span className="year">2027</span></h1>
+        <p className="pop hero-sub">Organised by <b>Daily BMC</b> • Sponsored by <b>Protivas BCS Coaching Centre</b>, Barishal</p>
+        <div className="hero-pills pop">
+          <span>🏆 Win up to Tk 2,000</span>
+          <span>🎓 BM College 3rd &amp; 4th Year</span>
+          <span>🎁 Gift &amp; Snacks for All</span>
+        </div>
+        <div className="hero-actions pop">
+          <a className="btn hero-btn" href="#register">Register Now ↓</a>
+          <a className="btn hero-btn ghost-light" href="#qa">Q&amp;A</a>
+        </div>
+        <p className="pop hero-note">Date, time and venue will be announced soon</p>
       </section>
 
       <div className="wrap">
