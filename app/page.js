@@ -121,6 +121,7 @@ export default function Home() {
             <a href="#qa">❓ Q&amp;A</a>
             <a href="#contact">📞 Contact</a>
             <a href="https://www.facebook.com/TheDailyBMC" target="_blank" rel="noreferrer">👍 The Daily BMC on Facebook</a>
+            <a href="https://www.facebook.com/profile.php?id=61571844814675" target="_blank" rel="noreferrer">🕊️ Protivas on Facebook</a>
           </nav>
         )}
       </header>
