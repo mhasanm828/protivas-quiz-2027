@@ -194,7 +194,7 @@ export default function Home() {
                 <label>Session<input required value={form.session} onChange={set("session")} placeholder="2021-22" /></label>
                 <label>Year
                   <select value={form.year} onChange={set("year")}>
-                    <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+                    <option>3rd Year</option><option>4th Year</option>
                   </select>
                 </label>
               </div>

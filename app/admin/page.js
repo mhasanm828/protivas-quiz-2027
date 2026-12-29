@@ -160,7 +160,7 @@ export default function Admin() {
     );
   }
 
-  const second = rows.filter((r) => r.year === "2nd Year").length;
+  const second = rows.filter((r) => r.session === "2023-24" || r.session === "23-24").length;
   const third = rows.filter((r) => r.year === "3rd Year").length;
   const fourth = rows.filter((r) => r.year === "4th Year").length;
   const verified = rows.filter((r) => r.verified).length;
@@ -269,7 +269,7 @@ export default function Admin() {
           </select>
           <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} aria-label="Filter by year">
             <option value="all">🎓 All Years</option>
-            <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+            <option>3rd Year</option><option>4th Year</option>
           </select>
           {(deptFilter !== "all" || yearFilter !== "all") && <button type="button" className="ghost" onClick={() => { setDeptFilter("all"); setYearFilter("all"); }}>Clear filters ✕</button>}
         </div>
@@ -286,7 +286,7 @@ export default function Admin() {
               {filtered.map((r) => (
                 <tr key={r.serial}>
                   <td><b>{r.serial}</b></td>
-                  <td><b>{r.regNumber}</b><div className="sub">{r.session} | {r.year}</div><div><b>{r.name}</b></div><div className="sub">Father: {r.fatherName || "—"}</div></td>
+                  <td><b>{r.regNumber}</b><div className="sub">{r.session} | {r.session === "2023-24" || r.session === "23-24" ? "New 3rd Year" : r.session === "2022-23" || r.session === "22-23" ? "Old 3rd Year" : "4th Year"}</div><div><b>{r.name}</b></div><div className="sub">Father: {r.fatherName || "—"}</div></td>
                   <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a><div className="sub">{r.department}</div></td>
                   <td><span className={`badge ${eligibility(r)[1]}`}>{eligibility(r)[0]}</span></td>
                   <td>
@@ -323,7 +323,7 @@ export default function Admin() {
             ))}
             <label>Year
               <select value={editing.year} onChange={(e) => setEditing({ ...editing, year: e.target.value })}>
-                <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+                <option>3rd Year</option><option>4th Year</option>
               </select>
             </label>
             {editMsg && <div className="msg err">{editMsg}</div>}
