@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { LOGO } from "../lib/logo";
 import { DAILY_BMC_LOGO } from "../lib/dailyBmcLogo";
 import { HERO_BG } from "../lib/heroBg";
-import { QR_REGISTER } from "../lib/qr";
 
 const PHONES = ["01738417617", "01675991239", "01303612402"];
 
@@ -234,11 +233,6 @@ export default function Home() {
             <li>Every participant will receive an <b>attractive gift and snacks</b>.</li>
             <li>Financially disadvantaged students can get admission at <b>Protivas Coaching Centre at a nominal fee</b> — contact the hotline for details.</li>
           </ol>
-          <div className="qr-box">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={QR_REGISTER} alt="Scan to register for Quiz Competition 2027" />
-            <span><b>Scan to Register</b><small>protivas.nubd.site</small></span>
-          </div>
         </section>
 
         <section className="card pop" id="contact">
