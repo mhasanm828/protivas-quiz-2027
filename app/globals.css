@@ -1,6 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Hind Siliguri", sans-serif; background: #f4f8f5; color: #14261c; }
+body { margin: 0; font-family: "Inter", sans-serif; background: #f4f8f5; color: #14261c; }
 a { color: inherit; }
 .hero { background: linear-gradient(150deg, #0b3d91 0%, #0a6b4f 70%, #159947 100%); color: #fff; padding: 28px 18px 34px; text-align: center; }
 .hero img { width: 132px; height: 132px; object-fit: cover; border-radius: 50%; border: 4px solid #fff; background: #fff; }
@@ -31,3 +31,7 @@ button:disabled { opacity: .6; }
 footer { text-align: center; color: #55665c; padding: 10px 16px 30px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { border-bottom: 1px solid #e2eae4; padding: 8px; text-align: left; }
+
+.qa { border-bottom: 1px solid #e2eae4; padding: 12px 2px; }
+.qa summary { font-weight: 700; cursor: pointer; color: #0b3d91; }
+.qa p { margin: 8px 0 2px; line-height: 1.7; color: #33463a; }
