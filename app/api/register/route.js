@@ -33,7 +33,7 @@ export async function POST(req) {
   const serial = (await col.countDocuments()) + 1;
   await col.insertOne({
     serial, regNumber, name, fatherName, mobile, college, department, year, session,
-    verified, createdAt: new Date(),
+    verified, status: "pending", createdAt: new Date(),
   });
   return NextResponse.json({ ok: true, serial });
 }

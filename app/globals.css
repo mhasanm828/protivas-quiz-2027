@@ -100,3 +100,8 @@ textarea{font:inherit;padding:12px;border:1.5px solid #c9d8ce;border-radius:12px
   .steps span{font-size:13px;padding:8px 2px}
   .sticky-register{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:50;text-align:center;background:#e62117;color:#fff;font-weight:800;font-size:17px;padding:15px;border-radius:999px;text-decoration:none;box-shadow:0 12px 30px rgba(230,33,23,.45)}
 }
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#eef4ff;font-weight:700;font-size:12px;white-space:nowrap}
+.badge.ok{background:#e6f6ec;color:#0a6b4f}
+.badge.err{background:#fdecea;color:#b3261e}
+.row-actions{display:flex;gap:6px;margin-top:6px}
+button.approve{background:#0a6b4f;color:#fff;padding:7px 12px;font-size:13px}
