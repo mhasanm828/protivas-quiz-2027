@@ -219,8 +219,8 @@ export default function Admin() {
               {filtered.map((r) => (
                 <tr key={r.serial}>
                   <td><b>{r.serial}</b></td>
-                  <td><b>{r.name}</b><div className="sub">Father: {r.fatherName || "—"}</div><div className="sub">Reg: {r.regNumber}</div></td>
-                  <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a><div className="sub">{r.department}</div><div className="sub">{r.year} • {r.session}</div></td>
+                  <td><b>{r.regNumber}</b><div className="sub">{r.session} | {r.year}</div><div><b>{r.name}</b></div><div className="sub">Father: {r.fatherName || "—"}</div></td>
+                  <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a><div className="sub">{r.department}</div></td>
                   <td><span className={`badge ${eligibility(r)[1]}`}>{eligibility(r)[0]}</span></td>
                   <td>
                     <span className={`badge ${(r.status || "pending") === "approved" ? "ok" : (r.status || "pending") === "rejected" ? "err" : ""}`}>{r.status || "pending"}</span>
