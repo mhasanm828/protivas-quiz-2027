@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registrations, stats } from "../../../lib/db";
+import { registrations, settings, stats } from "../../../lib/db";
 import { telegram } from "../../../lib/telegram";
 import { lookupStudent, isBmCollege } from "../../../lib/nuLookup";
 
@@ -65,5 +65,9 @@ export async function POST(req) {
   const statCol = await stats();
   const st = statCol ? await statCol.findOne({ _id: "main" }) : null;
   await telegram(`🎓 New Quiz Registration\nSerial: ${serial}\nName: ${final.name}\nDepartment: ${final.department}\nYear: ${final.year} (${final.session})\nVerified: ${isVerified ? "Yes" : "Manual"}\nStatus: ${status === "approved" ? "Auto-approved" : "Pending approval"}\n\n📊 Total: ${total} | Approved: ${approved} | Pending: ${pending}\n👀 Visitors: ${st?.visits || 0} | Verify attempts: ${st?.verifyAttempts || 0}`);
-  return NextResponse.json({ ok: true, serial, status, verified: isVerified, student: isVerified ? { name: final.name, department: final.department, year: final.year, session: final.session } : null });
+  let groupLink = "";
+  if (isVerified) {
+    try { const sc2 = await settings(); const doc = sc2 && await sc2.findOne({ _id: "main" }); groupLink = doc?.groupLink || ""; } catch {}
+  }
+  return NextResponse.json({ ok: true, serial, status, verified: isVerified, groupLink, student: isVerified ? { name: final.name, department: final.department, year: final.year, session: final.session } : null });
 }

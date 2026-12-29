@@ -53,7 +53,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/settings").then((r) => r.json()).then((d) => setGroupLink(d.groupLink || "")).catch(() => {});
+    
   }, []);
 
   const waText = encodeURIComponent(
@@ -219,8 +219,8 @@ export default function Home() {
                   <p><b>{result.student?.name}</b> — {result.student?.department}, {result.student?.year} ({result.student?.session})</p>
                   <p>📅 Friday, 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন), BM College</p>
                   <p className="hint">Exact time will be announced in the participant group.</p>
-                  {groupLink
-                    ? <a className="btn wa" target="_blank" rel="noreferrer" href={groupLink}>Join the Participant Group</a>
+                  {result?.groupLink
+                    ? <a className="btn wa" target="_blank" rel="noreferrer" href={result.groupLink}>Join the Participant Group</a>
                     : <p className="hint">The participant group link will be sent to your mobile number soon.</p>}
                 </>
               ) : (

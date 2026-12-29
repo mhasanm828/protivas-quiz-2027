@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
-import { settings, stats } from "../../../lib/db";
+import { stats } from "../../../lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const col = await settings();
-    if (!col) return NextResponse.json({ groupLink: "" });
-    const doc = await col.findOne({ _id: "main" });
-    let visitors = 0;
-    try { const sc = await stats(); const sd = sc && await sc.findOne({ _id: "main" }); visitors = sd?.visits || 0; } catch {}
-    return NextResponse.json({ groupLink: doc?.groupLink || "", visitors });
+    const sc = await stats();
+    const sd = sc ? await sc.findOne({ _id: "main" }) : null;
+    return NextResponse.json({ visitors: sd?.visits || 0 });
   } catch {
-    return NextResponse.json({ groupLink: "" });
+    return NextResponse.json({ visitors: 0 });
   }
 }
