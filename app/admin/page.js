@@ -273,6 +273,7 @@ export default function Admin() {
         </div>
         <div className="admin-tools">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, registration, mobile, department..." />
+          <button type="button" onClick={downloadCsv}>Download CSV</button>
           <button type="button" onClick={() => load(key)}>Refresh</button>
           <button type="button" onClick={recheckAll}>🔄 Re-check Manual/Pending</button>
         </div>
