@@ -15,6 +15,8 @@ export default function Admin() {
   const [statusFilter, setStatusFilter] = useState("verified-pending");
   const [deptFilter, setDeptFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
+  const [editing, setEditing] = useState(null);
+  const [editMsg, setEditMsg] = useState("");
 
   async function load(k) {
     setBusy(true); setError("");
@@ -104,6 +106,18 @@ export default function Admin() {
     if (!okSession) return ["Wrong session", "err"];
     if (!r.verified) return ["Manual — check", "err"];
     return ["Check college", "err"];
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault(); setEditMsg("");
+    const res = await fetch("/api/admin", {
+      method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ serial: editing.serial, edit: editing }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setEditMsg(data.error || "Edit failed."); return; }
+    setRows((rs) => rs.map((r) => (r.serial === editing.serial ? { ...r, ...editing } : r)));
+    setEditing(null);
   }
 
   async function remove(serial) {
@@ -267,6 +281,7 @@ export default function Admin() {
                     <div className="row-actions">
                       {(r.status || "pending") !== "approved" && <button type="button" className="approve" title="Approve" onClick={() => setStatus(r.serial, "approved")}>✓ Approve</button>}
                       {(r.status || "pending") !== "rejected" && <button type="button" className="del" title="Reject" onClick={() => setStatus(r.serial, "rejected")}>✕</button>}
+                      <button type="button" className="ghost icon-btn" title="Edit" onClick={() => { setEditing({ ...r }); setEditMsg(""); }}>✏️ Edit</button>
                       <button type="button" className="ghost icon-btn" title="Delete" onClick={() => remove(r.serial)}>🗑</button>
                     </div>
                     {(r.status || "pending") === "approved" && (
@@ -284,6 +299,26 @@ export default function Admin() {
           {!filtered.length && <p>No registrations found.</p>}
         </div>
       </section>
+      {editing && (
+        <div className="modal-bg" onClick={() => setEditing(null)}>
+          <form className="modal card" onClick={(e) => e.stopPropagation()} onSubmit={saveEdit}>
+            <h2>✏️ Edit Serial {editing.serial}</h2>
+            {[["regNumber", "Registration Number"], ["name", "Name"], ["fatherName", "Father's Name"], ["mobile", "Mobile (WhatsApp)"], ["department", "Department"], ["session", "Session"], ["college", "College"]].map(([k, label]) => (
+              <label key={k}>{label}
+                <input value={editing[k] || ""} onChange={(e) => setEditing({ ...editing, [k]: e.target.value })} />
+              </label>
+            ))}
+            <label>Year
+              <select value={editing.year} onChange={(e) => setEditing({ ...editing, year: e.target.value })}>
+                <option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+              </select>
+            </label>
+            {editMsg && <div className="msg err">{editMsg}</div>}
+            <button type="submit">💾 Save Changes</button>
+            <button type="button" className="ghost" onClick={() => setEditing(null)}>Cancel</button>
+          </form>
+        </div>
+      )}
     </main>
   );
 }

@@ -81,12 +81,31 @@ export async function POST(req) {
 
 export async function PATCH(req) {
   if (!authorised(req)) return NextResponse.json({ error: "Wrong admin password." }, { status: 401 });
-  const { serial, status, invitationSent } = await req.json().catch(() => ({}));
+  const { serial, status, invitationSent, edit } = await req.json().catch(() => ({}));
   if (invitationSent) {
     const c = await registrations();
     if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
     await c.updateOne({ serial: Number(serial) }, { $set: { invitationSent: true, invitationSentAt: new Date() } });
     return NextResponse.json({ ok: true, serial: Number(serial), invitationSent: true });
+  }
+  if (edit && typeof edit === "object") {
+    const c = await registrations();
+    if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
+    const allowed = ["name", "fatherName", "mobile", "department", "year", "session", "college", "regNumber"];
+    const set = {};
+    for (const k of allowed) if (edit[k] !== undefined) set[k] = String(edit[k]).trim();
+    if (set.mobile && !/^01[3-9]\d{8}$/.test(set.mobile)) return NextResponse.json({ error: "Invalid mobile number." }, { status: 400 });
+    if (set.regNumber && !/^\d{11}$/.test(set.regNumber)) return NextResponse.json({ error: "Invalid registration number." }, { status: 400 });
+    if (set.regNumber || set.mobile) {
+      const dup = await c.findOne({ serial: { $ne: Number(serial) }, $or: [
+        ...(set.regNumber ? [{ regNumber: set.regNumber }] : []),
+        ...(set.mobile ? [{ mobile: set.mobile }] : []),
+      ]});
+      if (dup) return NextResponse.json({ error: `Already used by serial ${dup.serial}.` }, { status: 409 });
+    }
+    set.editedAt = new Date();
+    await c.updateOne({ serial: Number(serial) }, { $set: set });
+    return NextResponse.json({ ok: true, serial: Number(serial), edited: true });
   }
   if (!["pending", "approved", "rejected"].includes(status)) {
     return NextResponse.json({ error: "Invalid status." }, { status: 400 });
