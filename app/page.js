@@ -23,6 +23,7 @@ export default function Home() {
   const [verified, setVerified] = useState(false);
   const [manual, setManual] = useState(false);
   const [groupLink, setGroupLink] = useState("");
+  const [visitors, setVisitors] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBar, setShowBar] = useState(false);
   const [form, setForm] = useState({
@@ -47,6 +48,7 @@ export default function Home() {
         fetch("/api/track", { method: "POST" }).catch(() => {});
       }
     } catch { fetch("/api/track", { method: "POST" }).catch(() => {}); }
+    fetch("/api/settings").then(r=>r.json()).then(d=>setVisitors(d.visitors ?? null)).catch(()=>{});
   }, []);
 
   useEffect(() => {
@@ -136,9 +138,10 @@ export default function Home() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="logo-float daily" src={DAILY_BMC_LOGO} alt="Daily BMC" />
         </div>
-        <span className="tag pop">🎉 To Welcome the New Year</span>
+        <p className="pop presents">The Daily BMC Presents</p>
         <h1 className="pop">Quiz Competition <span className="year">2027</span></h1>
-        <p className="pop hero-sub">Daily BMC × Protivas BCS Coaching Centre</p>
+        <p className="pop hero-sub">In Association with: <b className="assoc">Protivas BCS Coaching Centre</b></p>
+        <span className="tag pop">🎉 To Welcome the New Year</span>
         <div className="hero-pills pop">
           <span>🏆 Tk 2,000</span><span>🎓 3rd &amp; 4th Year</span>
         </div>
@@ -152,6 +155,11 @@ export default function Home() {
       <div className="wrap">
         <section className="card pop" id="register">
           <h2>Register now</h2>
+          <p className="only-note">🎓 Only for <b>3rd Year &amp; 4th Year</b> students of BM College</p>
+          <div className="hl-boxes">
+            <span className="hl gift">🎁 Gift &amp; Snacks for Every Participant</span>
+            <span className="hl nominal">💚 Nominal-fee Protivas admission for disadvantaged students</span>
+          </div>
           <div className="steps">
             <span className={step >= 1 ? "on" : ""}>1. Verify</span>
             <span className={step >= 2 ? "on" : ""}>2. Your info</span>
@@ -295,6 +303,7 @@ export default function Home() {
             <b>Protivas BCS Coaching Centre</b><small>Sponsor • Baidya Para, Barishal</small>
           </a>
         </div>
+        {visitors !== null && <div className="visitor-count">👀 Total Visitors: {visitors.toLocaleString()}</div>}
         <div className="dev-credit">Developed by <a target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">Md Hasan Mahmud</a></div>
       </footer>
     </main>

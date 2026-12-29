@@ -184,3 +184,11 @@ html{scroll-behavior:smooth}
 .qr-box{display:flex;align-items:center;gap:16px;margin-top:16px;background:#f4f9ff;border:1px solid #dcebe2;border-radius:16px;padding:14px}
 .qr-box img{width:110px;height:110px;border-radius:10px;background:#fff}
 .qr-box small{display:block;color:#778;margin-top:3px}
+.presents{margin:10px 0 2px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:#ffd54d;position:relative;z-index:1}
+.hero-sub .assoc{color:#ffd54d}
+.only-note{background:#fdecea;color:#b3261e;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;margin:0 0 12px}
+.hl-boxes{display:grid;gap:8px;margin-bottom:14px}
+.hl{border-radius:12px;padding:10px 14px;font-weight:800;text-align:center;font-size:15px}
+.hl.gift{background:#fff3cd;color:#926000}
+.hl.nominal{background:#dcf5e8;color:#0a6b4f}
+.visitor-count{font-size:13px;color:#778;margin-top:14px}
