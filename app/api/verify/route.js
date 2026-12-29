@@ -51,7 +51,7 @@ async function tryExam(reg, exam, year) {
 export async function GET(req) {
   const reg = (req.nextUrl.searchParams.get("reg") || "").trim();
   if (!isValidReg(reg)) {
-    return NextResponse.json({ found: false, error: "Please enter a valid 11-digit registration number." }, { status: 400 });
+    return NextResponse.json({ found: false, error: reg?.startsWith("01") ? "This looks like a mobile number. Please enter your NU registration number." : "Please enter a valid 11-digit registration number." }, { status: 400 });
   }
   const ip = req.headers.get("x-forwarded-for") || "unknown";
   if (rateLimited(ip)) {
