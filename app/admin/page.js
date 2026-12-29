@@ -1,26 +1,170 @@
-import { registrations } from "../../lib/db";
-export const dynamic = "force-dynamic";
+"use client";
+import { useEffect, useMemo, useState } from "react";
 
-export default async function Admin({ searchParams }) {
-  if (!process.env.ADMIN_PASSWORD || searchParams?.key !== process.env.ADMIN_PASSWORD) {
-    return <main className="wrap"><section className="card"><h2>Admin</h2><p>Enter with the correct key: /admin?key=...</p></section></main>;
+export default function Admin() {
+  const [key, setKey] = useState("");
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState("");
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [groupLink, setGroupLink] = useState("");
+  const [groupMessage, setGroupMessage] = useState("");
+  const [saved, setSaved] = useState("");
+
+  async function load(k) {
+    setBusy(true); setError("");
+    try {
+      const res = await fetch("/api/admin", { headers: { "x-admin-key": k } });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Login failed."); setRows(null); }
+      else {
+        setRows(data.rows || []);
+        setGroupLink(data.groupLink || "");
+        setGroupMessage(data.groupMessage || "");
+        sessionStorage.setItem("protivas-admin-key", k);
+        if (data.error) setError(data.error);
+      }
+    } catch { setError("Connection problem."); }
+    setBusy(false);
   }
-  const col = await registrations();
-  const rows = col ? await col.find({}).sort({ serial: 1 }).toArray() : [];
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("protivas-admin-key");
+    if (saved) { setKey(saved); load(saved); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!rows) return [];
+    const s = q.trim().toLowerCase();
+    if (!s) return rows;
+    return rows.filter((r) => JSON.stringify(r).toLowerCase().includes(s));
+  }, [rows, q]);
+
+  function downloadCsv() {
+    const head = ["Serial", "Registration", "Name", "Father", "Mobile", "College", "Department", "Year", "Session", "Verified"];
+    const lines = [head.join(",")].concat(filtered.map((r) =>
+      [r.serial, r.regNumber, r.name, r.fatherName, r.mobile, r.college, r.department, r.year, r.session, r.verified ? "Yes" : "No"]
+        .map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")));
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "protivas-quiz-registrations.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function saveGroup() {
+    setSaved("");
+    const res = await fetch("/api/admin", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ groupLink, groupMessage }),
+    });
+    const data = await res.json();
+    setSaved(res.ok ? "Saved. Students will now see the group button after registration." : (data.error || "Save failed."));
+  }
+
+  function messageFor(r) {
+    const template = groupMessage || "Assalamu Alaikum {name}, your Quiz Competition 2027 registration is confirmed. Serial: {serial}. Please join the participant group: {groupLink}";
+    return template.replaceAll("{name}", r.name).replaceAll("{serial}", String(r.serial)).replaceAll("{groupLink}", groupLink);
+  }
+
+  async function remove(serial) {
+    if (!confirm(`Delete registration serial ${serial}?`)) return;
+    await fetch("/api/admin", {
+      method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ serial }),
+    });
+    load(key);
+  }
+
+  if (!rows) {
+    return (
+      <main className="wrap">
+        <section className="card admin-login">
+          <h2>Admin Login</h2>
+          <p>Protivas Quiz Competition 2027 — registration panel</p>
+          <form onSubmit={(e) => { e.preventDefault(); load(key); }}>
+            <label>Admin password
+              <input type="password" required value={key} onChange={(e) => setKey(e.target.value)} placeholder="Admin password" />
+            </label>
+            <button disabled={busy}>{busy ? "Checking..." : "Login"}</button>
+            {error && <div className="msg err">{error}</div>}
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  const third = rows.filter((r) => r.year === "3rd Year").length;
+  const fourth = rows.filter((r) => r.year === "4th Year").length;
+  const verified = rows.filter((r) => r.verified).length;
+  const deptStats = Object.entries(rows.reduce((acc, r) => {
+    const d = r.department || "Unknown";
+    acc[d] = (acc[d] || 0) + 1;
+    return acc;
+  }, {})).sort((a, b) => b[1] - a[1]);
+  const maxDept = deptStats.length ? deptStats[0][1] : 1;
+
   return (
-    <main className="wrap">
+    <main className="wrap wide">
+      <section className="stats">
+        <div className="prize"><span>Total</span><b>{rows.length}</b><span>registrations</span></div>
+        <div className="prize"><span>3rd Year</span><b>{third}</b><span>students</span></div>
+        <div className="prize"><span>4th Year</span><b>{fourth}</b><span>students</span></div>
+        <div className="prize"><span>Verified</span><b>{verified}</b><span>by reg. number</span></div>
+      </section>
       <section className="card">
-        <h2>Registrations ({rows.length})</h2>
-        {!col && <p>MONGODB_URI is not set, so the list is empty.</p>}
+        <h2>Department-wise Statistics</h2>
+        {deptStats.length === 0 && <p>No registrations yet.</p>}
+        {deptStats.map(([dept, count]) => (
+          <div className="dept-row" key={dept}>
+            <span><b>{dept}</b></span><span>{count} student{count > 1 ? "s" : ""}</span>
+            <div className="dept-bar"><i style={{ width: `${Math.round((count / maxDept) * 100)}%` }} /></div>
+          </div>
+        ))}
+      </section>
+
+      <section className="card">
+        <h2>Participant Group Link</h2>
+        <form onSubmit={(e) => { e.preventDefault(); saveGroup(); }}>
+          <label>Group link (WhatsApp / Facebook)
+            <input value={groupLink} onChange={(e) => setGroupLink(e.target.value)} placeholder="https://chat.whatsapp.com/..." />
+          </label>
+          <label>Message to send students
+            <textarea value={groupMessage} onChange={(e) => setGroupMessage(e.target.value)}
+              placeholder={"Assalamu Alaikum {name}, your Quiz Competition 2027 registration is confirmed. Serial: {serial}. Please join the participant group: {groupLink}"} />
+          </label>
+          <p className="hint">Use {"{name}"}, {"{serial}"} and {"{groupLink}"} — they will be replaced automatically for each student. After saving, students see a “Join the Participant Group” button right after registration, and you can send the link to each student on WhatsApp from the table below.</p>
+          <button type="submit">Save Group Link &amp; Message</button>
+          {saved && <div className="msg ok">{saved}</div>}
+        </form>
+      </section>
+
+      <section className="card">
+        <h2>Registrations ({filtered.length})</h2>
+        <div className="admin-tools">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, registration, mobile, department..." />
+          <button type="button" onClick={downloadCsv}>Download CSV</button>
+          <button type="button" onClick={() => load(key)}>Refresh</button>
+        </div>
+        {error && <div className="msg err">{error}</div>}
         <div style={{ overflowX: "auto" }}>
           <table>
-            <thead><tr><th>Serial</th><th>Name</th><th>Mobile</th><th>College</th><th>Department</th><th>Year</th><th>Session</th></tr></thead>
+            <thead><tr><th>Serial</th><th>Registration</th><th>Name</th><th>Father</th><th>Mobile</th><th>Department</th><th>Year</th><th>Session</th><th>Verified</th><th>Send Group Link</th><th></th></tr></thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={String(r._id)}><td>{r.serial}</td><td>{r.name}</td><td>{r.mobile}</td><td>{r.college}</td><td>{r.department}</td><td>{r.year}</td><td>{r.session}</td></tr>
+              {filtered.map((r) => (
+                <tr key={r.serial}>
+                  <td>{r.serial}</td><td>{r.regNumber}</td><td>{r.name}</td><td>{r.fatherName}</td>
+                  <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a></td><td>{r.department}</td>
+                  <td>{r.year}</td><td>{r.session}</td><td>{r.verified ? "✓" : "—"}</td>
+                  <td>{groupLink
+                    ? <a className="wa-send" target="_blank" rel="noreferrer" href={`https://wa.me/88${r.mobile}?text=${encodeURIComponent(messageFor(r))}`}>WhatsApp</a>
+                    : <span className="hint">Set group link first</span>}</td>
+                  <td><button type="button" className="del" onClick={() => remove(r.serial)}>Delete</button></td>
+                </tr>
               ))}
             </tbody>
           </table>
+          {!filtered.length && <p>No registrations found.</p>}
         </div>
       </section>
     </main>

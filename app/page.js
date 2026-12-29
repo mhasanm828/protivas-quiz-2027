@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LOGO } from "../lib/logo";
 
 const PHONES = ["01738417617", "01675991239", "01303612402"];
@@ -8,21 +8,63 @@ const QA = [
   ["Who can register?", "Only 3rd-year and 4th-year students of BM College (Government Brojomohun College, Barishal) can register for this quiz competition."],
   ["What are the prizes?", "1st prize Tk 2,000, 2nd prize Tk 1,500, 3rd prize Tk 1,000, and Tk 500 each for 4th to 10th place. Every participant also gets an attractive gift and snacks."],
   ["When and where will the quiz be held?", "The date, time and venue will be announced soon on this page. Please keep your mobile number active so we can inform you."],
-  ["How do I register?", "Fill in the registration form above with your name, mobile number, college, department, year and session, then submit. You can also send the same information on WhatsApp using the green button."],
-  ["I registered with the wrong mobile number. What should I do?", "Call the hotline 01738417617 and tell us your correct number so we can update your registration."],
+  ["How do I register?", "First enter your NU registration number and tap Verify. Your name, father's name, session and department will fill in automatically. Then add your mobile number and submit."],
+  ["My registration number is not verifying. What should I do?", "Check the 11-digit number and try again. If it still fails, use the manual form option or call the hotline 01738417617."],
   ["Is there any support for financially disadvantaged students?", "Yes. Protivas BCS Coaching Centre offers admission at a nominal fee for financially disadvantaged students. Contact the hotline for details."],
   ["Who is organising this competition?", "It is organised by Daily BMC and sponsored by Protivas BCS Coaching Centre, Barishal."],
 ];
 
 export default function Home() {
-  const [form, setForm] = useState({ name: "", mobile: "", college: "Government Brojomohun College, Barishal", department: "", year: "3rd Year", session: "" });
+  const [step, setStep] = useState(1);
+  const [reg, setReg] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [groupLink, setGroupLink] = useState("");
+  const [form, setForm] = useState({
+    regNumber: "", name: "", fatherName: "", session: "", department: "",
+    year: "3rd Year", college: "Government Brojomohun College, Barishal", mobile: "",
+  });
   const [state, setState] = useState({ status: "", text: "" });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
+  useEffect(() => {
+    fetch("/api/settings").then((r) => r.json()).then((d) => setGroupLink(d.groupLink || "")).catch(() => {});
+  }, []);
+
   const waText = encodeURIComponent(
-    `Quiz Competition 2027 Registration\nName: ${form.name}\nMobile: ${form.mobile}\nCollege: ${form.college}\nDepartment: ${form.department}\nYear: ${form.year}\nSession: ${form.session}`
+    `Quiz Competition 2027 Registration\nRegistration: ${form.regNumber}\nName: ${form.name}\nFather: ${form.fatherName}\nDepartment: ${form.department}\nYear: ${form.year}\nSession: ${form.session}\nMobile: ${form.mobile}`
   );
+
+  async function verify(e) {
+    e.preventDefault();
+    setVerifying(true); setState({ status: "", text: "" });
+    try {
+      const res = await fetch(`/api/verify?reg=${encodeURIComponent(reg.trim())}`);
+      const data = await res.json();
+      if (data.found) {
+        setForm((f) => ({
+          ...f, regNumber: data.regNumber, name: data.name, fatherName: data.fatherName,
+          session: data.session, department: data.department, year: data.year,
+          college: data.college || f.college,
+        }));
+        setVerified(true); setManual(false); setStep(2);
+        setState({ status: "ok", text: "Verified successfully. Please check your information and add your mobile number." });
+      } else {
+        setState({ status: "err", text: data.error || "Verification failed." });
+      }
+    } catch {
+      setState({ status: "err", text: "Connection problem. Please try again." });
+    }
+    setVerifying(false);
+  }
+
+  function goManual() {
+    setManual(true); setVerified(false); setStep(2);
+    setForm((f) => ({ ...f, regNumber: reg.trim() }));
+    setState({ status: "", text: "" });
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -30,11 +72,13 @@ export default function Home() {
     try {
       const res = await fetch("/api/register", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, verified }),
       });
       const data = await res.json();
-      if (res.ok) setState({ status: "ok", text: `Registration successful. Your serial number: ${data.serial}` });
-      else setState({ status: "err", text: data.error || "Registration failed. Please send your information using the WhatsApp button below." });
+      if (res.ok) {
+        setStep(3);
+        setState({ status: "ok", text: `Registration successful. Your serial number: ${data.serial}` });
+      } else setState({ status: "err", text: data.error || "Registration failed. Please send your information using the WhatsApp button below." });
     } catch {
       setState({ status: "err", text: "Connection problem. Please send your information using the WhatsApp button below." });
     }
@@ -44,24 +88,26 @@ export default function Home() {
   return (
     <main>
       <section className="hero">
+        <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="Protivas — Fly for your own dreams" />
-        <br /><span className="tag">To welcome the New Year</span>
-        <h1>Quiz Competition 2027</h1>
-        <p>Organised by <b>Daily BMC</b></p>
-        <p>Sponsored by <b>Protivas BCS Coaching Centre</b>, Barishal</p>
-        <p>For BM College students — date, time and venue will be announced soon</p>
+        <img className="logo-float" src={LOGO} alt="Protivas — Fly for your own dreams" />
+        <br /><span className="tag pop">To welcome the New Year</span>
+        <h1 className="pop">Quiz Competition 2027</h1>
+        <p className="pop">Organised by <b>Daily BMC</b></p>
+        <p className="pop">Sponsored by <b>Protivas BCS Coaching Centre</b>, Barishal</p>
+        <p className="pop">For BM College students — date, time and venue will be announced soon</p>
+        <a className="btn hero-btn pop" href="#register">Register Now ↓</a>
       </section>
 
       <div className="wrap">
         <section className="prizes">
-          <div className="prize"><span>1st Prize</span><b>Tk 2,000</b><span>Cash</span></div>
-          <div className="prize"><span>2nd Prize</span><b>Tk 1,500</b><span>Cash</span></div>
-          <div className="prize"><span>3rd Prize</span><b>Tk 1,000</b><span>Cash</span></div>
-          <div className="prize"><span>4th–10th</span><b>Tk 500</b><span>Cash each</span></div>
+          <div className="prize pop"><span>🏆 1st Prize</span><b>Tk 2,000</b><span>Cash</span></div>
+          <div className="prize pop"><span>🥈 2nd Prize</span><b>Tk 1,500</b><span>Cash</span></div>
+          <div className="prize pop"><span>🥉 3rd Prize</span><b>Tk 1,000</b><span>Cash</span></div>
+          <div className="prize pop"><span>🎁 4th–10th</span><b>Tk 500</b><span>Cash each</span></div>
         </section>
 
-        <section className="card">
+        <section className="card pop">
           <h2>What you get</h2>
           <ul>
             <li>Attractive gift and snacks for every participant</li>
@@ -70,26 +116,69 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="card" id="register">
+        <section className="card pop" id="register">
           <h2>Register now</h2>
-          <form onSubmit={submit}>
-            <label>Full name<input required value={form.name} onChange={set("name")} placeholder="Your name" /></label>
-            <label>Mobile number<input required value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" inputMode="tel" /></label>
-            <label>College<input required value={form.college} onChange={set("college")} /></label>
-            <label>Department<input required value={form.department} onChange={set("department")} placeholder="e.g. Marketing" /></label>
-            <label>Year
-              <select value={form.year} onChange={set("year")}>
-                <option>3rd Year</option><option>4th Year</option>
-              </select>
-            </label>
-            <label>Session<input value={form.session} onChange={set("session")} placeholder="e.g. 2021-22" /></label>
-            <button disabled={busy}>{busy ? "Submitting..." : "Submit registration"}</button>
-            {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-            <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[0]}?text=${waText}`}>Send on WhatsApp</a>
-          </form>
+          <div className="steps">
+            <span className={step >= 1 ? "on" : ""}>1. Verify</span>
+            <span className={step >= 2 ? "on" : ""}>2. Your info</span>
+            <span className={step >= 3 ? "on" : ""}>3. Done</span>
+          </div>
+
+          {step === 1 && (
+            <form onSubmit={verify}>
+              <label>NU Registration Number
+                <input required value={reg} onChange={(e) => setReg(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                  placeholder="11-digit registration number" inputMode="numeric" className="reg-input" />
+              </label>
+              <p className="hint">Enter your own registration number. Your name, father's name, session and department will fill in automatically. We will ask for your mobile number separately.</p>
+              <button disabled={verifying || reg.length !== 11}>
+                {verifying ? <span className="searching">Verifying<span className="dots"><i>.</i><i>.</i><i>.</i></span></span> : "Verify Registration Number"}
+              </button>
+              {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
+              <button type="button" className="ghost" onClick={goManual}>Verification not working? Fill in manually</button>
+            </form>
+          )}
+
+          {step === 2 && (
+            <form onSubmit={submit} className="slide-in">
+              {verified && <div className="msg ok">✓ Verified — information filled automatically. Please check it.</div>}
+              {manual && <div className="msg err">Manual form — please write your information carefully.</div>}
+              <label>Registration Number<input required value={form.regNumber} onChange={set("regNumber")} readOnly={verified} /></label>
+              <label>Full Name<input required value={form.name} onChange={set("name")} placeholder="Your name" /></label>
+              <label>Father's Name<input value={form.fatherName} onChange={set("fatherName")} placeholder="Father's name" /></label>
+              <div className="grid2">
+                <label>Session<input required value={form.session} onChange={set("session")} placeholder="2021-22" /></label>
+                <label>Year
+                  <select value={form.year} onChange={set("year")}>
+                    <option>3rd Year</option><option>4th Year</option>
+                  </select>
+                </label>
+              </div>
+              <label>Department<input required value={form.department} onChange={set("department")} placeholder="e.g. Marketing" /></label>
+              <label>College<input required value={form.college} onChange={set("college")} /></label>
+              <label>Mobile Number (WhatsApp)
+                <input required value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" inputMode="tel" className="reg-input" />
+              </label>
+              <button disabled={busy}>{busy ? "Submitting..." : "Submit Registration"}</button>
+              {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
+              <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[0]}?text=${waText}`}>Send on WhatsApp instead</a>
+              <button type="button" className="ghost" onClick={() => { setStep(1); setState({ status: "", text: "" }); }}>← Use a different registration number</button>
+            </form>
+          )}
+
+          {step === 3 && (
+            <div className="done slide-in">
+              <div className="done-icon">🎉</div>
+              {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
+              <p><b>{form.name}</b> — {form.department}, {form.year} ({form.session})</p>
+              {groupLink
+                ? <a className="btn wa" target="_blank" rel="noreferrer" href={groupLink}>Join the Participant Group</a>
+                : <p className="hint">The participant group link will be sent to your mobile number soon.</p>}
+            </div>
+          )}
         </section>
 
-        <section className="card">
+        <section className="card pop">
           <h2>Contact</h2>
           <div className="phones">
             {PHONES.map((p, i) => (
@@ -98,7 +187,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="card" id="qa">
+        <section className="card pop" id="qa">
           <h2>Q&amp;A — BM College Students</h2>
           {QA.map(([q, a]) => (
             <details key={q} className="qa">
