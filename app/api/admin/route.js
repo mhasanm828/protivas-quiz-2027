@@ -95,10 +95,15 @@ export async function PATCH(req) {
     // fix duplicate serials first: later duplicates get new serial at end
     const all = await c.find().sort({ createdAt: 1 }).toArray();
     let maxSerial = Math.max(0, ...all.map((r) => r.serial || 0));
+    const present = new Set(all.map((r) => r.serial));
+    const missing = [];
+    for (let i = 1; i <= maxSerial; i++) if (!present.has(i)) missing.push(i);
     const seenSerial = new Set(); let renumbered = 0;
     for (const r of all) {
-      if (seenSerial.has(r.serial)) { maxSerial++; await c.updateOne({ _id: r._id }, { $set: { serial: maxSerial } }); renumbered++; }
-      else seenSerial.add(r.serial);
+      if (seenSerial.has(r.serial)) {
+        const next = missing.length ? missing.shift() : ++maxSerial;
+        await c.updateOne({ _id: r._id }, { $set: { serial: next } }); renumbered++;
+      } else seenSerial.add(r.serial);
     }
     const rows = await c.find({ status: "pending" }).limit(30).toArray();
     let approved = 0, checked = 0;
