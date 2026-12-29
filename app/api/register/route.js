@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { registrations, stats } from "../../../lib/db";
 import { telegram } from "../../../lib/telegram";
+import { lookupStudent, isBmCollege } from "../../../lib/nuLookup";
 
 export async function POST(req) {
   const body = await req.json().catch(() => ({}));
@@ -31,16 +32,32 @@ export async function POST(req) {
     }, { status: 409 });
   }
 
+  // Never trust client-sent verified/fields: re-check the registration number
+  // on the server. Only a verified BM College student is auto-approved, and
+  // the stored name/session/department come from the server record.
+  let final = { name, fatherName, college, department, year, session };
+  let isVerified = false;
+  let status = "pending";
+  if (verified) {
+    try {
+      const s = await lookupStudent(regNumber);
+      if (s && s.year && isBmCollege(s.college)) {
+        final = { name: s.name, fatherName: s.fatherName, college: s.college, department: s.department, year: s.year, session: s.session };
+        isVerified = true;
+        status = "approved";
+      }
+    } catch { /* fall through as pending manual */ }
+  }
   const serial = (await col.countDocuments()) + 1;
   await col.insertOne({
-    serial, regNumber, name, fatherName, mobile, college, department, year, session,
-    verified, status: "pending", createdAt: new Date(),
+    serial, regNumber, ...final, mobile,
+    verified: isVerified, status, createdAt: new Date(),
   });
   const total = await col.countDocuments();
   const approved = await col.countDocuments({ status: "approved" });
   const pending = await col.countDocuments({ status: "pending" });
   const statCol = await stats();
   const st = statCol ? await statCol.findOne({ _id: "main" }) : null;
-  await telegram(`🎓 New Quiz Registration\nSerial: ${serial}\nName: ${name}\nDepartment: ${department}\nYear: ${year} (${session})\nVerified: ${verified ? "Yes" : "Manual"}\nStatus: Pending approval\n\n📊 Total: ${total} | Approved: ${approved} | Pending: ${pending}\n👀 Visitors: ${st?.visits || 0} | Verify attempts: ${st?.verifyAttempts || 0}`);
-  return NextResponse.json({ ok: true, serial });
+  await telegram(`🎓 New Quiz Registration\nSerial: ${serial}\nName: ${final.name}\nDepartment: ${final.department}\nYear: ${final.year} (${final.session})\nVerified: ${isVerified ? "Yes" : "Manual"}\nStatus: ${status === "approved" ? "Auto-approved" : "Pending approval"}\n\n📊 Total: ${total} | Approved: ${approved} | Pending: ${pending}\n👀 Visitors: ${st?.visits || 0} | Verify attempts: ${st?.verifyAttempts || 0}`);
+  return NextResponse.json({ ok: true, serial, status, verified: isVerified, student: isVerified ? { name: final.name, department: final.department, year: final.year, session: final.session } : null });
 }

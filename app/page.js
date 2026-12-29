@@ -24,6 +24,7 @@ export default function Home() {
   const [manual, setManual] = useState(false);
   const [groupLink, setGroupLink] = useState("");
   const [visitors, setVisitors] = useState(null);
+  const [result, setResult] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBar, setShowBar] = useState(false);
   const [form, setForm] = useState({
@@ -98,8 +99,9 @@ export default function Home() {
       });
       const data = await res.json();
       if (res.ok) {
+        setResult(data);
         setStep(3);
-        setState({ status: "ok", text: `Registration successful. Your serial number: ${data.serial}` });
+        setState({ status: "ok", text: "" });
       } else setState({ status: "err", text: data.error || "Registration failed. Please try again." });
     } catch {
       setState({ status: "err", text: "Connection problem. Please try again." });
@@ -155,7 +157,7 @@ export default function Home() {
       <div className="wrap">
         <section className="card pop" id="register">
           <h2>Register now</h2>
-          <p className="only-note">🎓 Only for <b>New 3rd Year (2023-24), Old 3rd Year (2022-23) &amp; 4th Year (2021-22)</b> students of BM College • 📅 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন)</p>
+          <p className="only-note">🏫 <b>Only for BM College Students</b><br />🎓 Only for <b>New 3rd Year (2023-24), Old 3rd Year (2022-23) &amp; 4th Year (2021-22)</b> students of BM College • 📅 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন)</p>
           <div className="hl-boxes">
             <span className="hl gift">🎁 Gift &amp; Snacks for Every Participant</span>
             <span className="hl nominal">💚 Nominal-fee Protivas admission for disadvantaged students</span>
@@ -209,12 +211,26 @@ export default function Home() {
 
           {step === 3 && (
             <div className="done slide-in">
-              <div className="done-icon">🎉</div>
-              {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-              <p><b>{form.name}</b> — {form.department}, {form.year} ({form.session})</p>
-              {groupLink
-                ? <a className="btn wa" target="_blank" rel="noreferrer" href={groupLink}>Join the Participant Group</a>
-                : <p className="hint">The participant group link will be sent to your mobile number soon.</p>}
+              {result?.verified ? (
+                <>
+                  <div className="done-icon">🎉</div>
+                  <h3>Thank You! Registration Approved ✅</h3>
+                  <p className="serial-big">Serial: {result.serial}</p>
+                  <p><b>{result.student?.name}</b> — {result.student?.department}, {result.student?.year} ({result.student?.session})</p>
+                  <p>📅 Friday, 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন), BM College</p>
+                  <p className="hint">Exact time will be announced in the participant group.</p>
+                  {groupLink
+                    ? <a className="btn wa" target="_blank" rel="noreferrer" href={groupLink}>Join the Participant Group</a>
+                    : <p className="hint">The participant group link will be sent to your mobile number soon.</p>}
+                </>
+              ) : (
+                <>
+                  <div className="done-icon">📝</div>
+                  <h3>Thank You! Your application has been submitted.</h3>
+                  <p className="serial-big">Serial: {result?.serial}</p>
+                  <p className="hint">We will check your information and contact you on your mobile number.</p>
+                </>
+              )}
             </div>
           )}
         </section>
