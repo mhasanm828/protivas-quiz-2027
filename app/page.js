@@ -41,10 +41,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!sessionStorage.getItem("protivas-visit")) {
-      sessionStorage.setItem("protivas-visit", "1");
-      fetch("/api/track", { method: "POST" }).catch(() => {});
-    }
+    try {
+      if (!sessionStorage.getItem("protivas-visit")) {
+        sessionStorage.setItem("protivas-visit", "1");
+        fetch("/api/track", { method: "POST" }).catch(() => {});
+      }
+    } catch { fetch("/api/track", { method: "POST" }).catch(() => {}); }
   }, []);
 
   useEffect(() => {
@@ -193,7 +195,7 @@ export default function Home() {
               </label>
               <button disabled={busy}>{busy ? "Submitting..." : "Submit Registration"}</button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-              <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}?text=${waText}`}>Send on WhatsApp instead</a>
+              <a className="btn wa" href={`https://wa.me/88${PHONES[2]}?text=${waText}`}>Send on WhatsApp instead</a>
               <button type="button" className="ghost" onClick={() => { setStep(1); setState({ status: "", text: "" }); }}>← Use a different registration number</button>
             </form>
           )}
@@ -252,9 +254,9 @@ export default function Home() {
             <div className="contact-card">
               <span className="contact-icon">💬</span>
               <b>WhatsApp</b>
-              <a className="contact-number" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}`}>{PHONES[2]}</a>
+              <a className="contact-number" href={`https://wa.me/88${PHONES[2]}`}>{PHONES[2]}</a>
               <div className="contact-actions">
-                <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[2]}`}>💬 Chat on WhatsApp</a>
+                <a className="btn wa" href={`https://wa.me/88${PHONES[2]}`}>💬 Chat on WhatsApp</a>
               </div>
             </div>
           </div>
@@ -280,7 +282,7 @@ export default function Home() {
           ))}
         </section>
       </div>
-      <a className="wa-float" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" href={`https://wa.me/88${PHONES[2]}`}>💬</a>
+      <a className="wa-float" aria-label="Chat on WhatsApp" href={`https://wa.me/88${PHONES[2]}`}>💬</a>
       <footer>
         <div className="footer-pages">
           <a target="_blank" rel="noreferrer" href="https://www.facebook.com/TheDailyBMC">
