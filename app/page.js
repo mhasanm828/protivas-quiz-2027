@@ -9,7 +9,7 @@ const PHONES = ["01738417617", "01675991239", "01303612402"];
 const QA = [
   ["Who can register?", "New 3rd-year (session 2023-24), old 3rd-year (session 2022-23) and 4th-year (session 2021-22) students of BM College (Government Brojomohun College, Barishal) can register for this quiz competition."],
   ["What are the prizes?", "1st prize Tk 2,000, 2nd prize Tk 1,500, 3rd prize Tk 1,000, and Tk 500 each for 4th to 10th place. Every participant also gets an attractive gift and snacks."],
-  ["When and where will the quiz be held?", "The quiz will be held on Friday, 8 January 2027. The time and venue will be announced soon on this page and sent to your mobile number."],
+  ["When and where will the quiz be held?", "The quiz will be held on Friday, 8 January 2027 at the Exam Building (পরীক্ষা ভবন), BM College. The exact time will be announced later in the participant group."],
   ["How do I register?", "First enter your NU registration number and tap Verify. Your name, father's name, session and department will fill in automatically. Then add your mobile number and submit."],
   ["My registration number is not verifying. What should I do?", "Check the 11-digit number and try again. If it still fails, use the manual form option or call the hotline 01738417617."],
   ["Is there any support for financially disadvantaged students?", "Yes. Protivas BCS Coaching Centre offers admission at a nominal fee for financially disadvantaged students. Contact the hotline for details."],
@@ -155,7 +155,7 @@ export default function Home() {
       <div className="wrap">
         <section className="card pop" id="register">
           <h2>Register now</h2>
-          <p className="only-note">🎓 Only for <b>New 3rd Year (2023-24), Old 3rd Year (2022-23) &amp; 4th Year (2021-22)</b> students of BM College • 📅 8 January 2027</p>
+          <p className="only-note">🎓 Only for <b>New 3rd Year (2023-24), Old 3rd Year (2022-23) &amp; 4th Year (2021-22)</b> students of BM College • 📅 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন)</p>
           <div className="hl-boxes">
             <span className="hl gift">🎁 Gift &amp; Snacks for Every Participant</span>
             <span className="hl nominal">💚 Nominal-fee Protivas admission for disadvantaged students</span>
