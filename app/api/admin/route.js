@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { registrations, settings, stats } from "../../../lib/db";
+import { telegram } from "../../../lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,9 @@ export async function GET(req) {
       verifySuccess: st?.verifySuccess || 0,
       todayVisits: st?.daily?.[today]?.visits || 0,
       todayVerify: st?.daily?.[today]?.verifyAttempts || 0,
+      teamLoginAttempts: st?.teamLoginAttempts || 0,
+      teamLoginSuccess: st?.teamLoginSuccess || 0,
+      teamLoginFail: st?.teamLoginFail || 0,
     },
     groupLink: doc?.groupLink || "",
     groupMessage: doc?.groupMessage || "",
@@ -32,7 +36,7 @@ export async function GET(req) {
     rows: rows.map((r) => ({
       serial: r.serial, regNumber: r.regNumber || "", name: r.name, fatherName: r.fatherName || "",
       mobile: r.mobile, college: r.college, department: r.department, year: r.year,
-      session: r.session, verified: Boolean(r.verified), status: r.status || "pending",
+      session: r.session, verified: Boolean(r.verified), status: r.status || "pending", invitationSent: Boolean(r.invitationSent),
       createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
     })),
   });
@@ -68,12 +72,23 @@ export async function POST(req) {
 
 export async function PATCH(req) {
   if (!authorised(req)) return NextResponse.json({ error: "Wrong admin password." }, { status: 401 });
-  const { serial, status } = await req.json().catch(() => ({}));
+  const { serial, status, invitationSent } = await req.json().catch(() => ({}));
+  if (invitationSent) {
+    const c = await registrations();
+    if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
+    await c.updateOne({ serial: Number(serial) }, { $set: { invitationSent: true, invitationSentAt: new Date() } });
+    return NextResponse.json({ ok: true, serial: Number(serial), invitationSent: true });
+  }
   if (!["pending", "approved", "rejected"].includes(status)) {
     return NextResponse.json({ error: "Invalid status." }, { status: 400 });
   }
   const col = await registrations();
   if (!col) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
   await col.updateOne({ serial: Number(serial) }, { $set: { status, statusAt: new Date() } });
+  const row = await col.findOne({ serial: Number(serial) });
+  const total = await col.countDocuments();
+  const approved = await col.countDocuments({ status: "approved" });
+  const pending = await col.countDocuments({ status: "pending" });
+  await telegram(`${status === "approved" ? "✅ Approved" : status === "rejected" ? "❌ Rejected" : "⏳ Pending"}: Serial ${serial} — ${row?.name || ""} (${row?.department || ""}, ${row?.year || ""})\n📊 Total: ${total} | Approved: ${approved} | Pending: ${pending}`);
   return NextResponse.json({ ok: true, serial: Number(serial), status });
 }

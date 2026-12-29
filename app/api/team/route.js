@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { registrations, settings, stats } from "../../../lib/db";
+import { registrations, settings, stats, bump } from "../../../lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req) {
   const { code } = await req.json().catch(() => ({}));
+  await bump("teamLoginAttempts");
   const setCol = await settings();
   const doc = setCol ? await setCol.findOne({ _id: "main" }) : null;
   if (!doc?.teamCode) return NextResponse.json({ error: "Team access is not set up yet. Ask the admin to set a team code." }, { status: 403 });
-  if (!code || code !== doc.teamCode) return NextResponse.json({ error: "Wrong team code." }, { status: 401 });
+  if (!code || code !== doc.teamCode) { await bump("teamLoginFail"); return NextResponse.json({ error: "Wrong team code." }, { status: 401 }); }
+  await bump("teamLoginSuccess");
   const col = await registrations();
   const rows = col ? await col.find({ status: "approved" }).sort({ serial: 1 }).toArray() : [];
   const all = col ? await col.countDocuments({}) : 0;

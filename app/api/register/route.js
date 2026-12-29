@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { registrations } from "../../../lib/db";
+import { registrations, stats } from "../../../lib/db";
+import { telegram } from "../../../lib/telegram";
 
 export async function POST(req) {
   const body = await req.json().catch(() => ({}));
@@ -35,5 +36,11 @@ export async function POST(req) {
     serial, regNumber, name, fatherName, mobile, college, department, year, session,
     verified, status: "pending", createdAt: new Date(),
   });
+  const total = await col.countDocuments();
+  const approved = await col.countDocuments({ status: "approved" });
+  const pending = await col.countDocuments({ status: "pending" });
+  const statCol = await stats();
+  const st = statCol ? await statCol.findOne({ _id: "main" }) : null;
+  await telegram(`🎓 New Quiz Registration\nSerial: ${serial}\nName: ${name}\nDepartment: ${department}\nYear: ${year} (${session})\nVerified: ${verified ? "Yes" : "Manual"}\nStatus: Pending approval\n\n📊 Total: ${total} | Approved: ${approved} | Pending: ${pending}\n👀 Visitors: ${st?.visits || 0} | Verify attempts: ${st?.verifyAttempts || 0}`);
   return NextResponse.json({ ok: true, serial });
 }

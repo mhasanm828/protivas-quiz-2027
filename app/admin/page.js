@@ -23,7 +23,7 @@ export default function Admin() {
       else {
         setRows(data.rows || []);
         setGroupLink(data.groupLink || "");
-        setGroupMessage(data.groupMessage || "");
+        setGroupMessage(data.groupMessage || "Assalamu Alaikum {name}, your Quiz Competition 2027 registration is confirmed. Serial: {serial}. Please join the participant group: {groupLink} — Daily BMC, sponsored by Protivas BCS Coaching Centre, Barishal.");
         setSiteStats(data.stats || null);
         setTeamCode(data.teamCode || "");
         sessionStorage.setItem("protivas-admin-key", k);
@@ -78,6 +78,14 @@ export default function Admin() {
       body: JSON.stringify({ serial, status }),
     });
     setRows((rs) => rs.map((r) => (r.serial === serial ? { ...r, status } : r)));
+  }
+
+  async function markSent(serial) {
+    setRows((rs) => rs.map((r) => (r.serial === serial ? { ...r, invitationSent: true } : r)));
+    await fetch("/api/admin", {
+      method: "PATCH", headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ serial, invitationSent: true }),
+    });
   }
 
   function eligibility(r) {
@@ -164,13 +172,29 @@ export default function Admin() {
             <textarea value={groupMessage} onChange={(e) => setGroupMessage(e.target.value)}
               placeholder={"Assalamu Alaikum {name}, your Quiz Competition 2027 registration is confirmed. Serial: {serial}. Please join the participant group: {groupLink}"} />
           </label>
-          <label>Team code (team members use this at /team to see statistics and approved list only)
-            <input value={teamCode} onChange={(e) => setTeamCode(e.target.value)} placeholder="e.g. protivas-team-2027" />
-          </label>
           <p className="hint">Use {"{name}"}, {"{serial}"} and {"{groupLink}"} — they will be replaced automatically for each student. After saving, students see a “Join the Participant Group” button right after registration, and you can send the link to each student on WhatsApp from the table below.</p>
           <button type="submit">Save Group Link &amp; Message</button>
           {saved && <div className="msg ok">{saved}</div>}
         </form>
+      </section>
+
+      <section className="card">
+        <h2>Team Section</h2>
+        <p className="hint">Team members open <b>/team</b> and enter the team code. They see only statistics and the approved participants list — no mobile numbers, no pending/rejected students.</p>
+        <form onSubmit={(e) => { e.preventDefault(); saveGroup(); }}>
+          <label>Team Code
+            <input value={teamCode} onChange={(e) => setTeamCode(e.target.value)} placeholder="e.g. protivas-team-2027" />
+          </label>
+          <button type="submit">Save Team Code</button>
+          {saved && <div className="msg ok">{saved}</div>}
+        </form>
+        {siteStats && (
+          <div className="stats" style={{ marginTop: 14 }}>
+            <div className="card stat"><span>Team Login Attempts</span><b>{siteStats.teamLoginAttempts || 0}</b></div>
+            <div className="card stat"><span>Successful Logins</span><b>{siteStats.teamLoginSuccess || 0}</b></div>
+            <div className="card stat"><span>Wrong Code Attempts</span><b>{siteStats.teamLoginFail || 0}</b></div>
+          </div>
+        )}
       </section>
 
       <section className="card">
@@ -190,17 +214,29 @@ export default function Admin() {
         {error && <div className="msg err">{error}</div>}
         <div style={{ overflowX: "auto" }}>
           <table>
-            <thead><tr><th>Serial</th><th>Registration</th><th>Name</th><th>Father</th><th>Mobile</th><th>Department</th><th>Year</th><th>Session</th><th>Eligibility</th><th>Status</th><th>Send Group Link</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Student</th><th>Contact &amp; Department</th><th>Eligibility</th><th>Action</th></tr></thead>
             <tbody>
               {filtered.map((r) => (
                 <tr key={r.serial}>
-                  <td>{r.serial}</td><td>{r.regNumber}</td><td>{r.name}</td><td>{r.fatherName}</td>
-                  <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a></td><td>{r.department}</td>
-                  <td>{r.year}</td><td>{r.session}</td><td><span className={`badge ${eligibility(r)[1]}`}>{eligibility(r)[0]}</span></td><td><span className={`badge ${(r.status || "pending") === "approved" ? "ok" : (r.status || "pending") === "rejected" ? "err" : ""}`}>{r.status || "pending"}</span><div className="row-actions"><button type="button" className="approve" onClick={() => setStatus(r.serial, "approved")}>Approve</button><button type="button" className="del" onClick={() => setStatus(r.serial, "rejected")}>Reject</button></div></td>
-                  <td>{groupLink
-                    ? <a className="wa-send" target="_blank" rel="noreferrer" href={`https://wa.me/88${r.mobile}?text=${encodeURIComponent(messageFor(r))}`}>WhatsApp</a>
-                    : <span className="hint">Set group link first</span>}</td>
-                  <td><button type="button" className="del" onClick={() => remove(r.serial)}>Delete</button></td>
+                  <td><b>{r.serial}</b></td>
+                  <td><b>{r.name}</b><div className="sub">Father: {r.fatherName || "—"}</div><div className="sub">Reg: {r.regNumber}</div></td>
+                  <td><a href={`tel:+88${r.mobile}`}>{r.mobile}</a><div className="sub">{r.department}</div><div className="sub">{r.year} • {r.session}</div></td>
+                  <td><span className={`badge ${eligibility(r)[1]}`}>{eligibility(r)[0]}</span></td>
+                  <td>
+                    <span className={`badge ${(r.status || "pending") === "approved" ? "ok" : (r.status || "pending") === "rejected" ? "err" : ""}`}>{r.status || "pending"}</span>
+                    <div className="row-actions">
+                      {(r.status || "pending") !== "approved" && <button type="button" className="approve" title="Approve" onClick={() => setStatus(r.serial, "approved")}>✓ Approve</button>}
+                      {(r.status || "pending") !== "rejected" && <button type="button" className="del" title="Reject" onClick={() => setStatus(r.serial, "rejected")}>✕</button>}
+                      <button type="button" className="ghost icon-btn" title="Delete" onClick={() => remove(r.serial)}>🗑</button>
+                    </div>
+                    {(r.status || "pending") === "approved" && (
+                      r.invitationSent
+                        ? <div className="sent-note">✓ Successfully sent</div>
+                        : groupLink
+                          ? <a className="wa-send" target="_blank" rel="noreferrer" onClick={() => markSent(r.serial)} href={`https://wa.me/88${r.mobile}?text=${encodeURIComponent(messageFor(r))}`}>💬 Send on WhatsApp</a>
+                          : <div className="sub">Set group link first</div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
