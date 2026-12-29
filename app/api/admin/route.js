@@ -92,6 +92,14 @@ export async function PATCH(req) {
   if (recheck) {
     const c = await registrations();
     if (!c) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
+    // fix duplicate serials first: later duplicates get new serial at end
+    const all = await c.find().sort({ createdAt: 1 }).toArray();
+    let maxSerial = Math.max(0, ...all.map((r) => r.serial || 0));
+    const seenSerial = new Set(); let renumbered = 0;
+    for (const r of all) {
+      if (seenSerial.has(r.serial)) { maxSerial++; await c.updateOne({ _id: r._id }, { $set: { serial: maxSerial } }); renumbered++; }
+      else seenSerial.add(r.serial);
+    }
     const rows = await c.find({ status: "pending" }).limit(30).toArray();
     let approved = 0, checked = 0;
     for (const r of rows) {
@@ -105,7 +113,7 @@ export async function PATCH(req) {
         }
       } catch {}
     }
-    return NextResponse.json({ ok: true, message: `Checked ${checked}, auto-approved ${approved}.` });
+    return NextResponse.json({ ok: true, message: `Checked ${checked}, auto-approved ${approved}, duplicate serial fixed ${renumbered}.` });
   }
   if (edit && typeof edit === "object") {
     const c = await registrations();
