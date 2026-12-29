@@ -24,6 +24,7 @@ export async function POST(req) {
   if (!/^\d{11}$/.test(regNumber)) return NextResponse.json({ error: regNumber?.startsWith("01") ? "This looks like a mobile number. Please enter your NU registration number." : "Please enter a valid 11-digit registration number." }, { status: 400 });
   if (!name || !department || !session) return NextResponse.json({ error: "Please fill in all fields." }, { status: 400 });
   if (/^01[3-9]\d{8}$/.test(regNumber)) return NextResponse.json({ error: "This looks like a mobile number. Please enter your NU registration number." }, { status: 400 });
+  if (!/^2[123]\d{9}$/.test(regNumber)) return NextResponse.json({ error: "Please enter your correct NU registration number. It must start with your session year (21, 22 or 23)." }, { status: 400 });
   if (!/^01[3-9]\d{8}$/.test(mobile)) return NextResponse.json({ error: "Please enter a valid 11-digit mobile number." }, { status: 400 });
   if (!["2nd Year", "3rd Year", "4th Year"].includes(year)) return NextResponse.json({ error: "Registration is only for 2nd, 3rd and 4th year students." }, { status: 400 });
 

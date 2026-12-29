@@ -188,18 +188,18 @@ export default function Home() {
               {verified && <div className="msg ok">✓ Verified — information filled automatically. Please check it.</div>}
               {manual && <div className="msg err">Manual form — please write your information carefully.</div>}
               <label>Registration Number<input required value={form.regNumber} onChange={set("regNumber")} readOnly={verified} /></label>
-              <label>Full Name<input required value={form.name} onChange={set("name")} placeholder="Your name" /></label>
-              <label>Father's Name<input value={form.fatherName} onChange={set("fatherName")} placeholder="Father's name" /></label>
+              <label>Full Name<input required value={form.name} onChange={set("name")} readOnly={verified} placeholder="Your name" /></label>
+              <label>Father's Name<input value={form.fatherName} onChange={set("fatherName")} readOnly={verified} placeholder="Father's name" /></label>
               <div className="grid2">
-                <label>Session<input required value={form.session} onChange={set("session")} placeholder="2021-22" /></label>
+                <label>Session<input required value={form.session} onChange={set("session")} readOnly={verified} placeholder="2021-22" /></label>
                 <label>Year
-                  <select value={form.year} onChange={set("year")}>
+                  <select value={form.year} onChange={set("year")} disabled={verified}>
                     <option>3rd Year</option><option>4th Year</option>
                   </select>
                 </label>
               </div>
-              <label>Department<input required value={form.department} onChange={set("department")} placeholder="e.g. Marketing" /></label>
-              <label>College<input required value={form.college} onChange={set("college")} /></label>
+              <label>Department<input required value={form.department} onChange={set("department")} readOnly={verified} placeholder="e.g. Marketing" /></label>
+              <label>College<input required value={form.college} onChange={set("college")} readOnly={verified} /></label>
               <label>Mobile Number (WhatsApp)
                 <input required value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" inputMode="tel" className="reg-input" />
               </label>
