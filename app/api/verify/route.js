@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isValidReg, examAttempts, parseResultFields, studentFromFields } from "../../../lib/lookup";
-import { registrations } from "../../../lib/db";
+import { registrations, bump } from "../../../lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,6 +83,7 @@ export async function GET(req) {
             error: `Verified, but session ${s.session} is not eligible. Only 3rd-year (2022-23) and 4th-year (2021-22) BM College students can register.`,
           });
         }
+        await bump("verifySuccess");
         return NextResponse.json({ found: true, regNumber: reg, ...s });
       }
     }

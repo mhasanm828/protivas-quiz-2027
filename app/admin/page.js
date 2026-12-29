@@ -10,6 +10,7 @@ export default function Admin() {
   const [groupLink, setGroupLink] = useState("");
   const [groupMessage, setGroupMessage] = useState("");
   const [saved, setSaved] = useState("");
+  const [siteStats, setSiteStats] = useState(null);
 
   async function load(k) {
     setBusy(true); setError("");
@@ -21,6 +22,7 @@ export default function Admin() {
         setRows(data.rows || []);
         setGroupLink(data.groupLink || "");
         setGroupMessage(data.groupMessage || "");
+        setSiteStats(data.stats || null);
         sessionStorage.setItem("protivas-admin-key", k);
         if (data.error) setError(data.error);
       }
@@ -112,6 +114,15 @@ export default function Admin() {
         <div className="prize"><span>4th Year</span><b>{fourth}</b><span>students</span></div>
         <div className="prize"><span>Verified</span><b>{verified}</b><span>by reg. number</span></div>
       </section>
+      {siteStats && (
+        <section className="stats">
+          <div className="card stat"><span>Total Visitors</span><b>{siteStats.visits}</b><small>Today: {siteStats.todayVisits}</small></div>
+          <div className="card stat"><span>Number Verify Attempts</span><b>{siteStats.verifyAttempts}</b><small>Today: {siteStats.todayVerify}</small></div>
+          <div className="card stat"><span>Verified Successfully</span><b>{siteStats.verifySuccess}</b></div>
+          <div className="card stat"><span>Conversion</span><b>{siteStats.visits ? Math.round((rows.length / siteStats.visits) * 100) : 0}%</b><small>Visitors → Registered</small></div>
+        </section>
+      )}
+
       <section className="card">
         <h2>Department-wise Statistics</h2>
         {deptStats.length === 0 && <p>No registrations yet.</p>}

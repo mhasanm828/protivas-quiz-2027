@@ -31,6 +31,13 @@ export default function Home() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   useEffect(() => {
+    if (!sessionStorage.getItem("protivas-visit")) {
+      sessionStorage.setItem("protivas-visit", "1");
+      fetch("/api/track", { method: "POST" }).catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
     fetch("/api/settings").then((r) => r.json()).then((d) => setGroupLink(d.groupLink || "")).catch(() => {});
   }, []);
 
@@ -196,6 +203,7 @@ export default function Home() {
           ))}
         </section>
       </div>
+      <a className="sticky-register" href="#register">Register Now ↓</a>
       <footer>
         <a className="bmc-link" target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">
           {/* eslint-disable-next-line @next/next/no-img-element */}

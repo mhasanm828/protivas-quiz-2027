@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registrations, settings } from "../../../lib/db";
+import { registrations, settings, stats } from "../../../lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,17 @@ export async function GET(req) {
   const rows = await col.find({}).sort({ serial: 1 }).toArray();
   const setCol = await settings();
   const doc = setCol ? await setCol.findOne({ _id: "main" }) : null;
+  const statCol = await stats();
+  const st = statCol ? await statCol.findOne({ _id: "main" }) : null;
+  const today = new Date().toISOString().slice(0, 10);
   return NextResponse.json({
+    stats: {
+      visits: st?.visits || 0,
+      verifyAttempts: st?.verifyAttempts || 0,
+      verifySuccess: st?.verifySuccess || 0,
+      todayVisits: st?.daily?.[today]?.visits || 0,
+      todayVerify: st?.daily?.[today]?.verifyAttempts || 0,
+    },
     groupLink: doc?.groupLink || "",
     groupMessage: doc?.groupMessage || "",
     rows: rows.map((r) => ({
