@@ -45,15 +45,21 @@ export async function POST(req) {
   let final = { name, fatherName, college, department, year, session };
   let isVerified = false;
   let status = "pending";
+  let found = null;
   try {
     const s = await lookupStudent(regNumber);
+    found = s;
     if (s && s.year && isBmCollege(s.college)) {
       final = { name: s.name, fatherName: s.fatherName, college: s.college, department: s.department, year: s.year, session: s.session };
       isVerified = true;
       status = "approved";
     }
   } catch {}
-  if (!isVerified) return NextResponse.json({ error: "Registration could not be verified. This competition is only for eligible BM College students. Please check your NU registration number and try again, or call the hotline 01738417617." }, { status: 400 });
+  // Manual form stays for irregular BM students, but a registration number
+  // that NU shows as another college / wrong session cannot apply at all.
+  if (!isVerified && found && (!isBmCollege(found.college) || !found.year)) {
+    return NextResponse.json({ error: "This competition is only for eligible BM College students (New 3rd Year 2023-24, Old 3rd Year 2022-23, 4th Year 2021-22). This registration number is not eligible." }, { status: 400 });
+  }
   const last = await col.find().sort({ serial: -1 }).limit(1).toArray();
   const serial = (last[0]?.serial || 0) + 1;
   await col.insertOne({

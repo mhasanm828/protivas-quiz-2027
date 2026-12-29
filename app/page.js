@@ -11,7 +11,7 @@ const QA = [
   ["What are the prizes?", "1st prize Tk 2,000, 2nd prize Tk 1,500, 3rd prize Tk 1,000, and Tk 500 each for 4th to 10th place. Every participant also gets an attractive gift and snacks."],
   ["When and where will the quiz be held?", "The quiz will be held on Friday, 8 January 2027 at the Exam Building (পরীক্ষা ভবন), BM College. The exact time will be announced later in the participant group."],
   ["How do I register?", "First enter your NU registration number and tap Verify. Your name, father's name, session and department will fill in automatically. Then add your mobile number and submit."],
-  ["My registration number is not verifying. What should I do?", "Check the 11-digit number and try again. If it still fails, call the hotline 01738417617."],
+  ["My registration number is not verifying. What should I do?", "Check the 11-digit number and try again. If it still fails, use the manual form option or call the hotline 01738417617."],
   ["Is there any support for financially disadvantaged students?", "Yes. Protivas BCS Coaching Centre offers admission at a nominal fee for financially disadvantaged students. Contact the hotline for details."],
   ["Who is organising this competition?", "It is organised by Daily BMC and sponsored by Protivas BCS Coaching Centre, Barishal."],
 ];
@@ -179,12 +179,14 @@ export default function Home() {
                 {verifying ? <span className="searching">Verifying<span className="dots"><i>.</i><i>.</i><i>.</i></span></span> : "Verify Registration Number"}
               </button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
+              <button type="button" className="ghost" onClick={goManual}>Verification not working? Fill in manually</button>
             </form>
           )}
 
           {step === 2 && (
             <form onSubmit={submit} className="slide-in">
               {verified && <div className="msg ok">✓ Verified — information filled automatically. Please check it.</div>}
+              {manual && <div className="msg err">Manual form — please write your information carefully.</div>}
               <label>Registration Number<input required value={form.regNumber} onChange={set("regNumber")} readOnly={verified} /></label>
               <label>Full Name<input required value={form.name} onChange={set("name")} placeholder="Your name" /></label>
               <label>Father's Name<input value={form.fatherName} onChange={set("fatherName")} placeholder="Father's name" /></label>
