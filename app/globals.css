@@ -153,3 +153,29 @@ html{scroll-behavior:smooth}
   .hero-sub{font-size:13px}
   .hero-note{margin-top:8px}
 }
+
+/* Topbar appears after hero, animated */
+.topbar{position:fixed;top:0;left:0;right:0;transform:translateY(-110%);transition:transform .45s cubic-bezier(.2,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.topbar.show{transform:translateY(0)}
+/* Floating WhatsApp */
+.wa-float{position:fixed;right:16px;bottom:16px;z-index:70;width:58px;height:58px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:27px;text-decoration:none;box-shadow:0 12px 30px rgba(37,211,102,.5);animation:floaty 3.5s ease-in-out infinite}
+.sticky-register{display:none!important}
+/* Contact redesign */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.contact-card{background:linear-gradient(160deg,#f4f9ff,#eafaf1);border:1px solid #dcebe2;border-radius:18px;padding:18px;text-align:center;display:grid;gap:6px;justify-items:center;transition:transform .25s}
+.contact-card:hover{transform:translateY(-4px)}
+.contact-card.hotline{background:linear-gradient(160deg,#0b3d91,#0a6b4f);color:#fff}
+.contact-icon{font-size:30px}
+.contact-number{font-size:21px;font-weight:800;color:inherit;text-decoration:none;letter-spacing:.5px}
+.contact-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.contact-actions .btn{padding:10px 16px;font-size:14px;min-height:42px}
+.call-btn{background:#e62117;color:#fff}
+.contact-orgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.contact-orgs>a,.contact-orgs>div{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6efe9;border-radius:16px;padding:12px 14px;text-decoration:none;color:#123}
+.contact-orgs img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.contact-orgs small{display:block;color:#778;margin-top:2px}
+/* Footer pages */
+.footer-pages{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.footer-pages a,.footer-pages>div{display:grid;justify-items:center;gap:3px;text-decoration:none;color:#123}
+.footer-pages img{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.footer-pages small{color:#778}

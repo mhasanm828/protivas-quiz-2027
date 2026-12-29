@@ -23,6 +23,7 @@ export default function Home() {
   const [manual, setManual] = useState(false);
   const [groupLink, setGroupLink] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showBar, setShowBar] = useState(false);
   const [form, setForm] = useState({
     regNumber: "", name: "", fatherName: "", session: "", department: "",
     year: "3rd Year", college: "Government Brojomohun College, Barishal", mobile: "",
@@ -30,6 +31,13 @@ export default function Home() {
   const [state, setState] = useState({ status: "", text: "" });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  useEffect(() => {
+    const onScroll = () => setShowBar(window.scrollY > 430);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!sessionStorage.getItem("protivas-visit")) {
@@ -96,7 +104,7 @@ export default function Home() {
 
   return (
     <main>
-      <header className="topbar">
+      <header className={`topbar ${showBar ? "show" : ""}`}>
         <a className="topbar-logos" href="#top" aria-label="Quiz Competition 2027">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO} alt="Protivas" />
@@ -111,7 +119,7 @@ export default function Home() {
             <a href="#prizes">🏆 Prizes</a>
             <a href="#qa">❓ Q&amp;A</a>
             <a href="#contact">📞 Contact</a>
-            <a href="https://www.facebook.com/mdhasanmahmudbmc" target="_blank" rel="noreferrer">👍 Daily BMC on Facebook</a>
+            <a href="https://www.facebook.com/TheDailyBMC" target="_blank" rel="noreferrer">👍 The Daily BMC on Facebook</a>
           </nav>
         )}
       </header>
@@ -126,17 +134,15 @@ export default function Home() {
         </div>
         <span className="tag pop">🎉 To Welcome the New Year</span>
         <h1 className="pop">Quiz Competition <span className="year">2027</span></h1>
-        <p className="pop hero-sub">Organised by <b>Daily BMC</b> • Sponsored by <b>Protivas BCS Coaching Centre</b>, Barishal</p>
+        <p className="pop hero-sub">Daily BMC × Protivas BCS Coaching Centre</p>
         <div className="hero-pills pop">
-          <span>🏆 Win up to Tk 2,000</span>
-          <span>🎓 BM College 3rd &amp; 4th Year</span>
-          <span>🎁 Gift &amp; Snacks for All</span>
+          <span>🏆 Tk 2,000</span><span>🎓 3rd &amp; 4th Year</span>
         </div>
         <div className="hero-actions pop">
           <a className="btn hero-btn" href="#register">Register Now ↓</a>
           <a className="btn hero-btn ghost-light" href="#qa">Q&amp;A</a>
         </div>
-        <p className="pop hero-note">Date, time and venue will be announced soon</p>
+        
       </section>
 
       <div className="wrap">
@@ -220,10 +226,38 @@ export default function Home() {
 
         <section className="card pop" id="contact">
           <h2>Contact</h2>
-          <div className="phones">
-            {PHONES.map((p, i) => (
-              <a key={p} href={`tel:+88${p}`}>{p}{i === 0 ? " (Hotline)" : ""}</a>
+          <p className="hint">Questions about registration, prizes or the competition? Call or message us — we are happy to help.</p>
+          <div className="contact-grid">
+            <div className="contact-card hotline">
+              <span className="contact-icon">🔥</span>
+              <b>Hotline</b>
+              <a className="contact-number" href={`tel:+88${PHONES[0]}`}>{PHONES[0]}</a>
+              <div className="contact-actions">
+                <a className="btn call-btn" href={`tel:+88${PHONES[0]}`}>📞 Call Now</a>
+                <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${PHONES[0]}`}>💬 WhatsApp</a>
+              </div>
+            </div>
+            {PHONES.slice(1).map((p) => (
+              <div className="contact-card" key={p}>
+                <span className="contact-icon">📱</span>
+                <b>Support</b>
+                <a className="contact-number" href={`tel:+88${p}`}>{p}</a>
+                <div className="contact-actions">
+                  <a className="btn call-btn" href={`tel:+88${p}`}>📞 Call</a>
+                  <a className="btn wa" target="_blank" rel="noreferrer" href={`https://wa.me/88${p}`}>💬 WhatsApp</a>
+                </div>
+              </div>
             ))}
+          </div>
+          <div className="contact-orgs">
+            <a target="_blank" rel="noreferrer" href="https://www.facebook.com/TheDailyBMC">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={DAILY_BMC_LOGO} alt="The Daily BMC" /><span><b>The Daily BMC</b><small>Organiser • Follow on Facebook</small></span>
+            </a>
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={LOGO} alt="Protivas BCS Coaching Centre" /><span><b>Protivas BCS Coaching Centre</b><small>Sponsor • Barishal</small></span>
+            </div>
           </div>
         </section>
 
@@ -237,14 +271,20 @@ export default function Home() {
           ))}
         </section>
       </div>
-      <a className="sticky-register" href="#register">Register Now ↓</a>
+      <a className="wa-float" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" href={`https://wa.me/88${PHONES[0]}`}>💬</a>
       <footer>
-        <a className="bmc-link" target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={DAILY_BMC_LOGO} alt="Daily BMC" />
-          <span>Daily BMC — Follow on Facebook</span>
-        </a>
-        <div>Organised by Daily BMC • Sponsored by Protivas BCS Coaching Centre, Barishal</div>
+        <div className="footer-pages">
+          <a target="_blank" rel="noreferrer" href="https://www.facebook.com/TheDailyBMC">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={DAILY_BMC_LOGO} alt="The Daily BMC" />
+            <b>The Daily BMC</b><small>Organiser</small>
+          </a>
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO} alt="Protivas BCS Coaching Centre" />
+            <b>Protivas BCS Coaching Centre</b><small>Sponsor, Barishal</small>
+          </div>
+        </div>
         <div className="dev-credit">Developed by <a target="_blank" rel="noreferrer" href="https://www.facebook.com/mdhasanmahmudbmc">Md Hasan Mahmud</a></div>
       </footer>
     </main>
