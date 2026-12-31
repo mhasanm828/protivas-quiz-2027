@@ -149,7 +149,6 @@ export default function Home() {
         </div>
         <div className="hero-actions pop">
           <a className="btn hero-btn" href="#register">Register Now ↓</a>
-          <a className="btn hero-btn ghost-light" href="#qa">Q&amp;A</a>
         </div>
         
       </section>
@@ -157,11 +156,7 @@ export default function Home() {
       <div className="wrap">
         <section className="card pop" id="register">
           <h2>Register now</h2>
-          <p className="only-note">🏫 <b>Only for BM College Students</b><br />🎓 Only for <b>New 3rd Year (2023-24), Old 3rd Year (2022-23) &amp; 4th Year (2021-22)</b> students of BM College • 📅 8 January 2027 • 📍 Exam Building (পরীক্ষা ভবন)</p>
-          <div className="hl-boxes">
-            <span className="hl gift">🎁 Gift &amp; Snacks for Every Participant</span>
-            <span className="hl nominal">💚 Nominal-fee Protivas admission for disadvantaged students</span>
-          </div>
+          <div className="reg-meta"><span><b>Who can join</b>BM College — New 3rd (2023-24), Old 3rd (2022-23) &amp; 4th Year (2021-22)</span><span><b>Date &amp; place</b>8 January 2027 • Exam Building (পরীক্ষা ভবন)</span></div>
           <div className="steps">
             <span className={step >= 1 ? "on" : ""}>1. Verify</span>
             <span className={step >= 2 ? "on" : ""}>2. Your info</span>
@@ -174,12 +169,12 @@ export default function Home() {
                 <input required value={reg} onChange={(e) => setReg(e.target.value.replace(/\D/g, "").slice(0, 11))}
                   placeholder="11-digit registration number" inputMode="numeric" className="reg-input" />
               </label>
-              <p className="hint">Enter your own registration number. Your name, father's name, session and department will fill in automatically. We will ask for your mobile number separately.</p>
+              <p className="hint">Write your own NU registration number. Your name, session and department will come automatically. Then give your mobile number.</p>
               <button disabled={verifying || reg.length !== 11}>
                 {verifying ? <span className="searching">Verifying<span className="dots"><i>.</i><i>.</i><i>.</i></span></span> : "Verify Registration Number"}
               </button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
-              <button type="button" className="ghost" onClick={goManual}>Verification not working? Fill in manually</button>
+              <button type="button" className="ghost" onClick={goManual}>Problem? Fill the form yourself</button>
             </form>
           )}
 
@@ -246,23 +241,23 @@ export default function Home() {
           <h2>What you get</h2>
           <ul>
             <li>Attractive gift and snacks for every participant</li>
-            <li>Registration is open only for <b>2nd-year, 3rd-year and 4th-year</b> students of BM College</li>
-            <li>Admission at a nominal fee at Protivas Coaching Centre for financially disadvantaged students</li>
+            <li>Only BM College students can join — New 3rd, Old 3rd and 4th Year</li>
+            <li>Students with money problems can join Protivas Coaching Centre for a very small fee</li>
           </ul>
         </section>
 
         <section className="card pop">
-          <h2>📌 Important Notes</h2>
+          <h2>Important notes</h2>
           <ol className="notes">
-            <li>Registration is open <b>only for 2nd-year, 3rd-year and 4th-year students</b> of Government Brojomohun College, Barishal.</li>
+            <li>Only <b>New 3rd, Old 3rd and 4th Year</b> students of BM College can register.</li>
             <li>Every participant will receive an <b>attractive gift and snacks</b>.</li>
-            <li>Financially disadvantaged students can get admission at <b>Protivas Coaching Centre at a nominal fee</b> — contact the hotline for details.</li>
+            <li>Students with money problems can join <b>Protivas Coaching Centre for a very small fee</b>. Call the hotline to know more.</li>
           </ol>
         </section>
 
         <section className="card pop" id="contact">
           <h2>Contact</h2>
-          <p className="hint">Questions about registration, prizes or the competition? Call or message us — we are happy to help.</p>
+          <p className="hint">Any question? Call us or send a WhatsApp message.</p>
           <div className="contact-grid">
             {PHONES.slice(0, 2).map((p, i) => (
               <div className={`contact-card ${i === 0 ? "hotline" : ""}`} key={p}>
@@ -296,7 +291,7 @@ export default function Home() {
         </section>
 
         <section className="card pop" id="qa">
-          <h2>Q&amp;A — BM College Students</h2>
+          <h2>Common questions</h2>
           {QA.map(([q, a]) => (
             <details key={q} className="qa">
               <summary>{q}</summary>
