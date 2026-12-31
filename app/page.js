@@ -131,7 +131,7 @@ export default function Home() {
           </nav>
         )}
       </header>
-      <section className="hero" id="top" style={{ backgroundImage: `linear-gradient(135deg, rgba(11,61,145,.88), rgba(10,107,79,.82)), url(${HERO_BG})` }}>
+      <section className="hero" id="top">
         <div className="orb orb1" /><div className="orb orb2" /><div className="orb orb3" />
         <div className="hero-logos pop">
           {/* eslint-disable-next-line @next/next/no-img-element */}
