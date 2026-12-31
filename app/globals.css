@@ -205,3 +205,40 @@ html{scroll-behavior:smooth}
 .dept-row.clickable:hover{background:#f4f9ff}
 .modal-bg{position:fixed;inset:0;background:rgba(5,25,45,.55);z-index:80;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px}
 .modal{width:min(520px,100%);display:grid;gap:10px;margin-top:24px}
+
+/* Unslop pass (heydamir/unslop, CC BY 4.0): quiet chrome, one accent, user-friendly */
+body{background:#faf7f0;color:#1c2430;font-size:16px;line-height:1.55}
+.hero{background:#10243e;animation:none;padding:32px 20px 36px}
+.orb{display:none}
+.logo-float,.hero-logos img{animation:none;box-shadow:none;border:2px solid rgba(255,255,255,.25)}
+.hero .tag{background:transparent;border:1px solid #c9a227;color:#e8c766;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.hero h1{font-weight:800;letter-spacing:-.01em}
+.hero h1 .year{color:#e8c766}
+.hero-btn{background:#c9a227;color:#10243e;box-shadow:none;border-radius:12px;font-weight:800;padding:14px 28px}
+.wrap{max-width:860px;padding:24px 16px 48px}
+.card{background:#fff;border:1px solid #e7e0d0;border-radius:16px;box-shadow:none;padding:24px}
+.card h2{color:#10243e;font-size:22px}
+.prize{background:#fff;border:1px solid #e7e0d0;border-top:3px solid #c9a227;border-radius:14px;box-shadow:none;transition:none}
+.prize:hover{transform:none}
+.prize b{color:#10243e}
+.notice{background:#fdf6e0;border-color:#e3cf8a}
+label{font-size:15px;color:#2a3444}
+input,select,textarea{border:1.5px solid #d8d2c2;border-radius:10px;padding:14px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,162,39,.35);border-color:#c9a227}
+button,.btn{background:#10243e;border-radius:12px;padding:15px;font-size:16px;min-height:52px}
+button:active,.btn:active{transform:scale(.99)}
+.btn.wa{background:#1faa55;color:#fff}
+.ghost{background:#f1ecdd;color:#10243e}
+.steps span{background:#f1ecdd;color:#6b7280}
+.steps span.on{background:#10243e;color:#fff}
+.reg-input{font-size:22px;padding:16px}
+.hint{color:#5b6472}
+.phones a{background:#f7f3e8;color:#10243e;border:1px solid #e7e0d0}
+.qa{border-color:#ece5d4}.qa summary{color:#10243e;padding:6px 0}
+footer{color:#6b7280}
+@media (max-width:640px){
+  .hero{border-radius:0;padding:28px 16px 32px}
+  .wrap{padding:16px 12px 40px}
+  .card{padding:20px 16px;border-radius:14px}
+  button,.btn{min-height:54px}
+}
