@@ -183,6 +183,9 @@ export default function Admin() {
         <span className="admin-brand">🎓 Quiz 2027 Admin</span>
         <a href="#overview">Overview</a>
         <a href="#registrations">Registrations</a>
+        <a href="#verified-history">Verified History</a>
+        <a href="#limit">Limit</a>
+        <a href="/verify-names">Verify Names</a>
         <a href="#team">Team</a>
         <a href="#group">Group Message</a>
         <a href="#departments">Departments</a>
