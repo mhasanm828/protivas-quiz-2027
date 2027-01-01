@@ -195,8 +195,9 @@ export default function Home() {
               </div>
               <label>Department<input required value={form.department} onChange={set("department")} readOnly={verified} placeholder="e.g. Marketing" /></label>
               <label>College<input required value={form.college} onChange={set("college")} readOnly={verified} /></label>
-              <label>Mobile Number (WhatsApp)
+              <label>WhatsApp Mobile Number
                 <input required value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" inputMode="tel" className="reg-input" />
+                <span className="hint">Give the number where WhatsApp is active. We will send the group link to this number.</span>
               </label>
               <button disabled={busy}>{busy ? "Submitting..." : "Submit Registration"}</button>
               {state.text && <div className={`msg ${state.status}`}>{state.text}</div>}
