@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isValidReg, examAttempts, parseResultFields, studentFromFields } from "../../../lib/lookup";
-import { registrations, bump } from "../../../lib/db";
+import { registrations, bump, verifyHistory } from "../../../lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,6 +84,7 @@ export async function GET(req) {
           });
         }
         await bump("verifySuccess");
+        try { const vh = await verifyHistory(); if (vh) await vh.updateOne({ regNumber: reg }, { $set: { regNumber: reg, name: s.name, college: s.college, department: s.department, session: s.session, year: s.year, lastAt: new Date() }, $inc: { count: 1 } }, { upsert: true }); } catch {}
         return NextResponse.json({ found: true, regNumber: reg, ...s });
       }
     }

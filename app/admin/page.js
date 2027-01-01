@@ -17,6 +17,10 @@ export default function Admin() {
   const [yearFilter, setYearFilter] = useState("all");
   const [editing, setEditing] = useState(null);
   const [editMsg, setEditMsg] = useState("");
+  const [regLimit, setRegLimit] = useState(0);
+  const [verifiedHistory, setVerifiedHistory] = useState([]);
+  const [vhDept, setVhDept] = useState("all");
+  const [vhSession, setVhSession] = useState("all");
 
   async function load(k) {
     setBusy(true); setError("");
@@ -30,6 +34,8 @@ export default function Admin() {
         setGroupMessage(data.groupMessage || "Assalamu Alaikum {name}, your Quiz Competition 2027 registration is confirmed. Serial: {serial}. Please join the participant group: {groupLink} — Daily BMC, sponsored by Protivas BCS Coaching Centre, Barishal.");
         setSiteStats(data.stats || null);
         setTeamCode(data.teamCode || "");
+        setRegLimit(data.regLimit || 0);
+        setVerifiedHistory(data.verifiedHistory || []);
         sessionStorage.setItem("protivas-admin-key", k);
         if (data.error) setError(data.error);
       }
@@ -72,7 +78,7 @@ export default function Admin() {
     setSaved("");
     const res = await fetch("/api/admin", {
       method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key },
-      body: JSON.stringify({ groupLink, groupMessage, teamCode }),
+      body: JSON.stringify({ groupLink, groupMessage, teamCode, regLimit: Number(regLimit) || 0 }),
     });
     const data = await res.json();
     setSaved(res.ok ? "Saved. Students will now see the group button after registration." : (data.error || "Save failed."));
@@ -244,6 +250,38 @@ export default function Admin() {
             <div className="card stat"><span>Wrong Code Attempts</span><b>{siteStats.teamLoginFail || 0}</b></div>
           </div>
         )}
+      </section>
+
+      <section className="card">
+        <h2 id="limit">Registration Limit</h2>
+        <p className="hint">Set the maximum number of registrations. When the limit is full, registration closes automatically. Set 0 for no limit. Current total: <b>{rows.length}</b></p>
+        <form onSubmit={(e) => { e.preventDefault(); saveGroup(); }}>
+          <label>Maximum registrations
+            <input type="number" min="0" value={regLimit} onChange={(e) => setRegLimit(e.target.value)} placeholder="e.g. 150" />
+          </label>
+          <button type="submit">Save Limit</button>
+          {saved && <div className="msg ok">{saved}</div>}
+        </form>
+      </section>
+
+      <section className="card">
+        <h2 id="verified-history">Verified History ({verifiedHistory.filter((v) => (vhDept === "all" || v.department === vhDept) && (vhSession === "all" || v.session === vhSession)).length})</h2>
+        <p className="hint">Students who verified their registration number successfully, sorted by college and department.</p>
+        <div className="admin-tools">
+          <select value={vhDept} onChange={(e) => setVhDept(e.target.value)}>
+            <option value="all">All departments</option>
+            {[...new Set(verifiedHistory.map((v) => v.department).filter(Boolean))].sort().map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+          <select value={vhSession} onChange={(e) => setVhSession(e.target.value)}>
+            <option value="all">All sessions</option>
+            {[...new Set(verifiedHistory.map((v) => v.session).filter(Boolean))].sort().map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+        <table><thead><tr><th>Name</th><th>Registration</th><th>College</th><th>Department</th><th>Session</th><th>Times</th></tr></thead>
+          <tbody>{verifiedHistory.filter((v) => (vhDept === "all" || v.department === vhDept) && (vhSession === "all" || v.session === vhSession)).map((v) => (
+            <tr key={v.regNumber}><td><b>{v.name}</b></td><td>{v.regNumber}</td><td>{v.college}</td><td>{v.department}</td><td>{v.session}</td><td>{v.count}</td></tr>
+          ))}</tbody></table>
+        {verifiedHistory.length === 0 && <p className="hint">No verified history yet. New verifications will appear here.</p>}
       </section>
 
       <section className="card">

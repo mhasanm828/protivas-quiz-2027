@@ -31,6 +31,13 @@ export async function POST(req) {
   const col = await registrations();
   if (!col) return NextResponse.json({ error: "Online registration is not active yet. Please send your information using the WhatsApp button." }, { status: 503 });
 
+  try {
+    const sc = await settings(); const doc = sc ? await sc.findOne({ _id: "main" }) : null;
+    const limit = Number(doc?.regLimit || 0);
+    if (limit > 0 && (await col.countDocuments({ status: { $ne: "rejected" } })) >= limit) {
+      return NextResponse.json({ error: "Registration is closed. All seats are full." }, { status: 403 });
+    }
+  } catch {}
   const existing = await col.findOne({ $or: [{ regNumber }, { mobile }] });
   if (existing) {
     return NextResponse.json({

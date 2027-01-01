@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registrations, settings, stats } from "../../../lib/db";
+import { registrations, settings, stats, verifyHistory } from "../../../lib/db";
 import { lookupStudent, isBmCollege } from "../../../lib/nuLookup";
 import { telegram } from "../../../lib/telegram";
 
@@ -43,6 +43,8 @@ export async function GET(req) {
     groupLink: doc?.groupLink || "",
     groupMessage: doc?.groupMessage || "",
     teamCode: doc?.teamCode || "",
+    regLimit: Number(doc?.regLimit || 0),
+    verifiedHistory: await (async () => { try { const vh = await verifyHistory(); if (!vh) return []; const list = await vh.find({}).toArray(); return list.map((v) => ({ regNumber: v.regNumber, name: v.name, college: v.college || "", department: v.department || "", session: v.session || "", year: v.year || "", count: v.count || 1, lastAt: v.lastAt ? new Date(v.lastAt).toISOString() : "" })).sort((a, b) => (a.college + a.department + a.name).localeCompare(b.college + b.department + b.name)); } catch { return []; } })(),
     rows: rows.map((r) => ({
       serial: r.serial, regNumber: r.regNumber || "", name: r.name, fatherName: r.fatherName || "",
       mobile: r.mobile, college: r.college, department: r.department, year: r.year,
@@ -67,6 +69,7 @@ export async function POST(req) {
   const groupLink = String(body.groupLink || "").trim();
   const groupMessage = String(body.groupMessage || "").trim();
   const teamCode = String(body.teamCode || "").trim();
+  const regLimit = Math.max(0, Math.min(100000, Number(body.regLimit || 0) || 0));
   if (groupLink && !/^https:\/\//.test(groupLink)) {
     return NextResponse.json({ error: "Group link must start with https://" }, { status: 400 });
   }
@@ -74,7 +77,7 @@ export async function POST(req) {
   if (!col) return NextResponse.json({ error: "MONGODB_URI is not set." }, { status: 503 });
   await col.updateOne(
     { _id: "main" },
-    { $set: { groupLink, groupMessage, teamCode, updatedAt: new Date() } },
+    { $set: { groupLink, groupMessage, teamCode, regLimit, updatedAt: new Date() } },
     { upsert: true },
   );
   return NextResponse.json({ ok: true, groupLink, groupMessage });
