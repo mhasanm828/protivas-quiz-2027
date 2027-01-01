@@ -12,7 +12,7 @@ function authorised(req) {
 export async function POST(req) {
   if (!authorised(req)) return NextResponse.json({ error: "Wrong admin password." }, { status: 401 });
   const { regs } = await req.json().catch(() => ({}));
-  const list = [...new Set((Array.isArray(regs) ? regs : []).map((r) => String(r).replace(/\D/g, "")).filter((r) => r.length === 11))].slice(0, 50);
+  const list = [...new Set((Array.isArray(regs) ? regs : []).map((r) => String(r).replace(/\D/g, "")).filter((r) => r.length === 11))].slice(0, 500);
   const col = await registrations();
   const rows = col ? await col.find({ regNumber: { $in: list } }).toArray() : [];
   const byReg = new Map(rows.map((r) => [r.regNumber, r]));

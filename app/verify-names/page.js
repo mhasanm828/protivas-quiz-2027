@@ -7,7 +7,7 @@ export default function VerifyNames() {
   const [total, setTotal] = useState(0);
   useEffect(() => { const k = sessionStorage.getItem("protivas-admin-key"); if (k) { setKey(k); setAuthed(true); } }, []);
   async function check() {
-    const regs = [...new Set(text.split(/[\s,;]+/).filter(Boolean))].slice(0, 50);
+    const regs = [...new Set(text.split(/[\s,;]+/).filter(Boolean))].slice(0, 500);
     if (!regs.length) return;
     setBusy(true); setMsg(""); setResults([]); setTotal(regs.length);
     for (const reg of regs) {
