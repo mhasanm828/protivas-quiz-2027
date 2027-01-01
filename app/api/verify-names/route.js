@@ -19,7 +19,7 @@ export async function POST(req) {
   const results = [];
   for (const reg of list) {
     const row = byReg.get(reg);
-    if (row) { results.push({ reg, name: row.name, fatherName: row.fatherName || "", college: row.college || "", department: row.department || "", session: row.session || "", serial: row.serial, status: row.status, source: "registration" }); continue; }
+    if (row) { results.push({ reg, name: row.name, fatherName: row.fatherName || "", college: row.college || "", department: row.department || "", session: row.session || "", mobile: row.mobile || "", serial: row.serial, status: row.status, source: "registration" }); continue; }
     try {
       const s = await lookupStudent(reg);
       results.push(s ? { reg, name: s.name, fatherName: s.fatherName || "", college: s.college || "", department: s.department || "", session: s.session || "", roll: s.roll || "", source: "NU" } : { reg, name: "", source: "not found" });

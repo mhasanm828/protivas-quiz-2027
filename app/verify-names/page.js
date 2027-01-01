@@ -22,7 +22,7 @@ export default function VerifyNames() {
     setBusy(false);
   }
   function exportCsv() {
-    const rows = [["Registration", "Name", "Father's name", "College", "Department", "Session", "Roll", "Info"], ...results.map((r) => [r.reg, r.name || "", r.fatherName || "", r.college || "", r.department || "", r.session || "", r.roll || "", r.serial ? `Serial ${r.serial} - ${r.status}` : r.source])];
+    const rows = [["Registration", "Name", "Father's name", "College", "Department", "Session", "Mobile", "Roll", "Info"], ...results.map((r) => [r.reg, r.name || "", r.fatherName || "", r.college || "", r.department || "", r.session || "", r.mobile || "", r.roll || "", r.serial ? `Serial ${r.serial} - ${r.status}` : r.source])];
     const csv = rows.map((row) => row.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
@@ -56,10 +56,10 @@ export default function VerifyNames() {
         {msg && <div className="msg err" style={{ marginTop: 12 }}>{msg}</div>}
         {results.length > 0 && <button type="button" className="ghost" onClick={exportCsv} style={{ marginTop: 14 }}>Download CSV ({results.length})</button>}
         {results.length > 0 && (
-          <table style={{ marginTop: 18 }}><thead><tr><th>Registration</th><th>Name</th><th>Father&apos;s name</th><th>College</th><th>Department</th><th>Session</th><th>Info</th></tr></thead>
+          <table style={{ marginTop: 18 }}><thead><tr><th>Registration</th><th>Name</th><th>Father&apos;s name</th><th>College</th><th>Department</th><th>Session</th><th>Mobile</th><th>Info</th></tr></thead>
             <tbody>{results.map((r) => (
               <tr key={r.reg} className="slide-in"><td>{r.reg}{r.roll ? <div className="sub">Roll: {r.roll}</div> : null}</td>
-              <td><b>{r.name || "— not found —"}</b></td><td>{r.fatherName || "—"}</td><td>{r.college || "—"}</td><td>{r.department || "—"}</td><td>{r.session || "—"}</td>
+              <td><b>{r.name || "— not found —"}</b></td><td>{r.fatherName || "—"}</td><td>{r.college || "—"}</td><td>{r.department || "—"}</td><td>{r.session || "—"}</td><td>{r.mobile || "—"}</td>
               <td>{r.serial ? `Serial ${r.serial} • ${r.status}` : r.source}</td></tr>
             ))}</tbody></table>
         )}
